@@ -2,7 +2,7 @@ const fs = require('fs');
 const jsdom = require('jsdom');
 const { JSDOM } = jsdom;
 
-const pages = ['index.html', 'games.html', 'chess.html', 'aether-siege.html', 'shop.html', 'bank.html', 'admin.html', 'chat.html', 'club.html', 'room.html'];
+const pages = ['index.html', 'games.html', 'chess.html', 'aether-siege.html', 'shop.html', 'bank.html', 'admin.html', 'calendar.html', 'chat.html', 'club.html', 'room.html'];
 
 console.log("Starting comprehensive syntax and runtime validation...");
 

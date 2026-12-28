@@ -1,0 +1,177 @@
+# -*- coding: utf-8 -*-
+
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aether Siege: Guardians of the Realm - DrAg0n</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .as-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 2rem;
+      align-items: start;
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 2rem;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="top-nav-bar">
+    <div class="top-nav-brand">
+      <a href="index.html" class="brand-title">DRAG0N</a>
+    </div>
+    <div class="top-nav-links">
+      <a href="index.html" class="top-nav-link">Home</a>
+      <a href="games.html" class="top-nav-link active">Arcade</a>
+      <a href="club.html" class="top-nav-link">Books & Club</a>
+      <a href="room.html" class="top-nav-link">Pet Room</a>
+      <a href="space-game.html" class="top-nav-link">Space Explorer</a>
+      <a href="fc24-squad-builder.html" class="top-nav-link">Squad Builder</a>
+      <a href="chess.html" class="top-nav-link">Chess vs AI</a>
+      <a href="aether-siege.html" class="top-nav-link active">Aether Siege</a>
+      <a href="chat.html" class="top-nav-link">Chat</a>
+    </div>
+    <div class="top-nav-actions">
+      <a href="shop.html" style="background: linear-gradient(135deg, #eab308, #f59e0b); padding: 7px 18px; border-radius: 20px; font-weight: 800; color: #0f172a; text-decoration: none; font-size: 0.85rem; box-shadow: 0 4px 15px rgba(234,179,8,0.3);">Shop</a>
+      <div id="profile-widget" class="profile-pill">
+        <div style="display: flex; flex-direction: column;">
+          <span id="pw-name" style="font-weight: bold; color: var(--accent); font-size: 0.85rem;">Profile</span>
+          <span id="pw-dc" style="color: #eab308; font-size: 0.75rem; font-weight: bold;">0 DC</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- GAME HEADER -->
+  <header style="padding: 3rem 1rem 1.5rem; text-align: center;">
+    <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); padding: 0.4rem 1.25rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 800; color: #38bdf8; letter-spacing: 0.08em; margin-bottom: 1.2rem;">
+      AUTHENTIC AUTO-BATTLER & TOWER DEFENSE ARENA
+    </div>
+    <h1 style="font-size: clamp(2.3rem, 5vw, 3.8rem); font-weight: 800; margin-bottom: 0.5rem;"><span class="gradient-text">Aether Siege: Guardians</span></h1>
+    <p style="color: var(--text-muted); max-width: 720px; margin: 0 auto 1.5rem; font-size: 1.05rem;">
+      <strong>Draft 5 Unique Guardians. Master authentic synergies. Conquer the Astral Realm!</strong> Form Blade Dancer isolations, Cultist crosses, Demon Hunter transcendence tiers, Harlequin copies, Dryad growth, and Mermaid tidal traps!
+    </p>
+  </header>
+
+  <main class="container">
+    <!-- DECK BUILDER UI -->
+    <div id="deck-builder-ui" class="glass-card" style="max-width: 1050px; margin: 0 auto; text-align: center; border-color: rgba(56, 189, 248, 0.4); padding: 2rem 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <div style="text-align: left;">
+          <h2 style="color: #38bdf8; font-size: 2rem; margin: 0 0 0.3rem 0;">Draft Your Battle Deck</h2>
+          <p style="color: var(--text-muted); margin: 0; font-size: 0.95rem;">Select exactly <strong>5 Guardian archetypes</strong> from the 18 available masters below.</p>
+        </div>
+        <div style="background: rgba(11, 14, 23, 0.85); padding: 0.6rem 1.4rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);">
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block; font-weight: bold;">SELECTED CARDS</span>
+          <span style="font-size: 1.5rem; font-weight: 800; color: #fbbf24;"><span id="deck-count">0</span> / 5</span>
+        </div>
+      </div>
+      
+      <!-- Current Deck Preview Bar -->
+      <div style="background: rgba(0,0,0,0.4); padding: 1.2rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 2rem;">
+        <div style="font-size: 0.85rem; font-weight: 800; color: #38bdf8; margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">Your Active Formation Deck</div>
+        <div id="selected-deck-preview" style="display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; min-height: 44px;">
+          <!-- Generated by JS -->
+        </div>
+      </div>
+
+      <!-- 18 Unit Archetype Cards -->
+      <div id="deck-selection-grid" class="deck-grid">
+        <!-- Generated by JS -->
+      </div>
+      
+      <div style="margin-top: 1rem;">
+        <button id="start-battle-btn" disabled onclick="window.startAetherSiege()" style="padding: 1.1rem 3.5rem; font-size: 1.25rem; font-weight: 800; border-radius: 14px; background: linear-gradient(135deg, #38bdf8, #818cf8); color: #0b0e17; border: none; cursor: not-allowed; opacity: 0.5; transition: all 0.3s ease;">
+          Enter the Astral Realm ⚔️
+        </button>
+      </div>
+    </div>
+
+    <!-- BATTLEFIELD UI (Hidden Initially) -->
+    <div id="battle-ui" class="as-layout" style="display: none;">
+      
+      <!-- BATTLEFIELD ARENA -->
+      <div class="glass-card" style="padding: 1.5rem; border-color: rgba(56, 189, 248, 0.4); text-align: center;">
+        
+        <!-- Battle HUD Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding: 0.8rem 1.2rem; background: rgba(11, 14, 23, 0.75); border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);">
+          <div>
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 800; display: block;">SIEGE WAVE</span>
+            <span id="as-wave" style="font-size: 1.25rem; font-weight: 800; color: #38bdf8;">1</span>
+          </div>
+          <div>
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 800; display: block;">AETHER MANA</span>
+            <span style="font-size: 1.25rem; font-weight: 800; color: #fbbf24;">💎 <span id="as-aether">450</span></span>
+          </div>
+          <div>
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 800; display: block;">SANCTUARY</span>
+            <span id="as-lives" style="font-size: 1.15rem;">❤️❤️❤️❤️❤️</span>
+          </div>
+        </div>
+
+        <canvas id="as-canvas" width="540" height="680" style="width: 100%; max-width: 540px; height: auto; border-radius: 16px; border: 2px solid rgba(56, 189, 248, 0.35); box-shadow: 0 18px 40px rgba(0,0,0,0.6); cursor: pointer;"></canvas>
+
+        <!-- SUMMON ACTION BUTTON -->
+        <button onclick="window.summonAetherUnit()" style="margin-top: 1.2rem; width: 100%; max-width: 540px; padding: 1rem; font-size: 1.15rem; font-weight: 800; border-radius: 16px; background: linear-gradient(135deg, #38bdf8, #818cf8); color: #0b0e17; border: none; cursor: pointer; box-shadow: 0 6px 22px rgba(56,189,248,0.35);">
+          Summon Guardian (<span id="as-summon-cost">100</span> Aether) ✨
+        </button>
+
+      </div>
+
+      <!-- STRATEGY & DECK POWER LEVEL CONTROLS -->
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Aether Power Leveling Station -->
+        <div class="glass-card" style="border-color: rgba(192, 132, 252, 0.4);">
+          <h3 style="color: #c084fc; font-size: 1.3rem; margin-bottom: 0.4rem;">Deck Power Leveling</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Spend Aether to increase base damage scaling for your deck units!</p>
+
+          <div id="dynamic-power-levels" style="display: flex; flex-direction: column; gap: 0.55rem;">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+
+        <!-- Authentic Ability Guide -->
+        <div class="glass-card">
+          <h3 style="font-size: 1.2rem; margin-bottom: 0.6rem; color: #fff;">Combat Codex</h3>
+          <ul style="padding-left: 1.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.6;">
+            <li><strong>💃 Blade Dancer:</strong> Isolate on board without touching any other BD for +180% DMG & 2.5x speed!</li>
+            <li><strong>👿 Demon Hunter:</strong> Sum of all DH ranks unlocks 2-target (T10+), 3-target (T20+), & Apex Laser (T40+).</li>
+            <li><strong>🎭 Harlequin:</strong> Merges with ANY same-rank unit to create an exact duplicate clone.</li>
+            <li><strong>🌿 Dryad:</strong> Merges with ANY same-rank unit to upgrade that unit rank +1 directly.</li>
+            <li><strong>⚙️ Scrapper:</strong> Devours extra units of equal/lower rank to grant +50💎 and trigger random rank-ups.</li>
+            <li><strong>🧛 Vampire:</strong> Leeches Aether per hit & summons Blood Sigil Squares (+75% DMG & constant mana).</li>
+            <li><strong>🕯️ Cultist:</strong> Position in the center of a Cross (✝️) for Harbinger Void Scythes & Sacrifice boosts.</li>
+            <li><strong>🐺 Riding Hood:</strong> Absorbs essence on merge to transform into Alpha Wolf with multi-claw sweeps.</li>
+            <li><strong>🧜‍♀️ Mermaid:</strong> Traps monsters in Bubble Prisons (2.5s stun) and shields allies with +40% Speed.</li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ALL SCRIPTS -->
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/aether-siege.js"></script>
+</body>
+</html>
+'''
+
+with open('aether-siege.html', 'w') as f:
+    f.write(html_content)
+
+print("Updated aether-siege.html!")
