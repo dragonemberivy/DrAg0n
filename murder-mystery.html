@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Murder Mystery Detective - DrAg0n</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <!-- UNIFIED TOP NAVBAR -->
+  <nav class="top-nav">
+    <a href="index.html" class="top-nav-logo">
+      <span class="gradient-text" style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em;">DRAG0N</span>
+    </a>
+    <div class="top-nav-links">
+      <a href="index.html" class="top-nav-link">Home</a>
+      <a href="games.html" class="top-nav-link active">Arcade</a>
+      <a href="murder-mystery.html" class="top-nav-link active">Mystery</a>
+      <a href="aether-siege.html" class="top-nav-link">Aether Siege</a>
+      <a href="chess.html" class="top-nav-link">Chess vs AI</a>
+      <a href="calendar.html" class="top-nav-link">Calendar</a>
+      <a href="club.html" class="top-nav-link">Books & Club</a>
+      <a href="chat.html" class="top-nav-link">Chat</a>
+    </div>
+    <div class="top-nav-actions">
+      <a href="shop.html" style="background: linear-gradient(135deg, #eab308, #f59e0b); padding: 7px 18px; border-radius: 20px; font-weight: 800; color: #0f172a; text-decoration: none; font-size: 0.85rem; box-shadow: 0 4px 15px rgba(234,179,8,0.3);">Shop</a>
+      <div id="profile-widget" class="profile-pill">
+        <div style="display: flex; flex-direction: column;">
+          <span id="pw-name" style="font-weight: bold; color: var(--accent); font-size: 0.85rem;">Profile</span>
+          <span id="pw-dc" style="color: #eab308; font-size: 0.75rem; font-weight: bold;">0 DC</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header style="padding: 2.5rem 1rem 1.5rem; text-align: center;">
+    <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(236, 72, 153, 0.16); border: 1.5px solid rgba(236, 72, 153, 0.5); padding: 0.4rem 1.3rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 800; color: #f472b6; letter-spacing: 0.1em; margin-bottom: 1rem;">
+      DETECTIVE DEDUCTION MYSTERY
+    </div>
+    <h1 style="font-size: clamp(2.5rem, 5.5vw, 4.2rem); font-weight: 900; margin-bottom: 0.6rem;">
+      <span class="gradient-text-pink">Murder Mystery Files</span>
+    </h1>
+    <p style="color: #cbd5e1; max-width: 680px; margin: 0 auto; font-size: 1.08rem;">
+      Search locked rooms for physical clues, interrogate suspects, present contradicting evidence, and accuse the <strong>Culprit, Weapon & Motive</strong> to win up to <strong>250 DC</strong> per case!
+    </p>
+  </header>
+
+  <main class="container">
+    <!-- CASE SELECTION SCREEN -->
+    <div id="mm-case-selector" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.6rem; margin-bottom: 3rem;"></div>
+
+    <!-- ACTIVE INVESTIGATION BOARD -->
+    <div id="mm-game-board" style="display: none; margin-bottom: 3rem;">
+      <div class="glass-card" style="margin-bottom: 1.5rem; border-color: rgba(236, 72, 153, 0.45);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <button type="button" onclick="window.MurderMystery.renderCaseSelector()" style="padding: 0.4rem 1rem; font-size: 0.8rem; margin-bottom: 0.7rem;">← All Cases</button>
+            <h2 id="mm-active-title" style="font-size: 2rem; margin: 0 0 0.25rem;">Case Title</h2>
+            <div id="mm-active-sub" style="font-size: 0.9rem; color: #fbbf24; font-weight: 700; margin-bottom: 0.5rem;"></div>
+            <p id="mm-active-summary" style="color: #cbd5e1; max-width: 680px; margin: 0; font-size: 0.95rem;"></p>
+          </div>
+          <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+            <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; padding: 0.7rem 1.1rem; text-align: center;">
+              <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 800;">CLUES</div>
+              <div id="mm-stat-clues" style="font-size: 1.3rem; font-weight: 800; color: #38bdf8;">0/6</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(192,132,252,0.4); border-radius: 14px; padding: 0.7rem 1.1rem; text-align: center;">
+              <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 800;">SUSPECTS</div>
+              <div id="mm-stat-suspects" style="font-size: 1.3rem; font-weight: 800; color: #c084fc;">0/4</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(239,68,68,0.4); border-radius: 14px; padding: 0.7rem 1.1rem; text-align: center;">
+              <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 800;">TRIES LEFT</div>
+              <div id="mm-stat-tries" style="font-size: 1.1rem;">❤️❤️❤️</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clues & Crime Scene Locations -->
+      <div class="glass-card" style="margin-bottom: 1.5rem; border-color: rgba(56, 189, 248, 0.4);">
+        <h3 style="color: #38bdf8; margin-bottom: 0.9rem;">1. Search Crime Scene Locations</h3>
+        <div id="mm-clues-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem;"></div>
+      </div>
+
+      <!-- Suspect Interrogation + Notebook -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+        <div class="glass-card" style="border-color: rgba(192, 132, 252, 0.45);">
+          <h3 style="color: #c084fc; margin-bottom: 0.9rem;">2. Interrogate Suspects</h3>
+          <div id="mm-suspects-list" style="display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem;"></div>
+          <div id="mm-interrogation-panel"></div>
+        </div>
+
+        <div class="glass-card" style="border-color: rgba(251, 191, 36, 0.45); display: flex; flex-direction: column; gap: 1.2rem;">
+          <div>
+            <h3 style="color: #fbbf24; margin-bottom: 0.5rem;">3. Detective Notebook</h3>
+            <textarea id="mm-notebook" rows="4" oninput="window.MurderMystery.saveNotes()" placeholder="Write your theories, timelines, and suspicions here..."></textarea>
+          </div>
+
+          <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+            <h3 style="color: #f472b6; margin-bottom: 0.7rem;">4. Make Your Final Accusation</h3>
+            <label style="font-size: 0.76rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">CULPRIT</label>
+            <select id="mm-accuse-culprit"></select>
+            <label style="font-size: 0.76rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">WEAPON</label>
+            <select id="mm-accuse-weapon"></select>
+            <label style="font-size: 0.76rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">MOTIVE</label>
+            <select id="mm-accuse-motive"></select>
+            <button type="button" onclick="window.MurderMystery.submitAccusation()" style="width: 100%; background: linear-gradient(135deg, #ec4899, #fbbf24); color: #0b0e17; font-size: 1rem; padding: 0.9rem;">
+              ⚖️ Submit Final Accusation
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Banner -->
+      <div id="mm-feedback" style="display: none; border-radius: 18px; padding: 1.4rem 1.8rem; text-align: center;"></div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="assets/js/sprites.js"></script>
+  <script src="assets/js/main.js?v=3"></script>
+  <script src="assets/js/loans.js"></script>
+  <script src="assets/js/visitor-tracker.js"></script>
+  <script src="assets/js/murder-mystery.js"></script>
+</body>
+</html>

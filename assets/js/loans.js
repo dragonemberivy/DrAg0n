@@ -81,7 +81,8 @@
     'aether-siege.html',
     'chess.html',
     'space-game.html',
-    'fc24-squad-builder.html'
+    'fc24-squad-builder.html',
+    'murder-mystery.html'
   ];
 
   function getDC() {
