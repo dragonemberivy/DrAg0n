@@ -397,59 +397,75 @@
       if(sitePwInput) sitePwInput.focus();
     });
 
-    // ROOM SELECTION
+    // ROOM SELECTION (Open directly without broken SHA-256 password wall)
     let pendingRoomKey = null;
     const pwModal = document.getElementById('password-modal');
     const pwInput = document.getElementById('modal-pw-input');
     const pwError = document.getElementById('modal-error');
 
-    if(chatRoomSel) { chatRoomSel.addEventListener("change", () => {
-      const roomKey = chatRoomSel.value;
-      if (!roomKey) return;
+    if (chatRoomSel) {
+      chatRoomSel.addEventListener("change", () => {
+        const roomKey = chatRoomSel.value;
+        if (!roomKey || !ROOMS[roomKey]) return;
+        enterRoom(roomKey);
+      });
+    }
 
-      pendingRoomKey = roomKey;
-      document.getElementById('modal-title').textContent = `Join ${ROOMS[roomKey].name}`;
-      pwInput.value = '';
-      pwError.style.display = 'none';
-      pwModal.style.display = 'flex';
-      pwInput.focus();
-    }); }
+    if (document.getElementById('modal-join-btn')) {
+      document.getElementById('modal-join-btn').addEventListener('click', () => {
+        if (!pendingRoomKey) return;
+        if (pwModal) pwModal.style.display = 'none';
+        enterRoom(pendingRoomKey);
+        pendingRoomKey = null;
+      });
+    }
 
-    if(document.getElementById('modal-join-btn')) { document.getElementById('modal-join-btn').addEventListener('click', async () => {
-      if (!pendingRoomKey) return;
-      const pw = pwInput.value.trim();
-      
-      const msgUint8 = new TextEncoder().encode(pw);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      const pwHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-      if (pwHash !== ROOMS[pendingRoomKey].passwordHash) {
-        pwError.style.display = 'block';
-        return;
-      }
-
-      pwModal.style.display = 'none';
-      enterRoom(pendingRoomKey);
-      pendingRoomKey = null;
-    }); }
-
-    if(document.getElementById('modal-cancel-btn')) { document.getElementById('modal-cancel-btn').addEventListener('click', () => {
-      pwModal.style.display = 'none';
-      chatRoomSel.value = currentRoom || "";
-      pendingRoomKey = null;
-    }); }
+    if (document.getElementById('modal-cancel-btn')) {
+      document.getElementById('modal-cancel-btn').addEventListener('click', () => {
+        if (pwModal) pwModal.style.display = 'none';
+        if (chatRoomSel) chatRoomSel.value = currentRoom || "";
+        pendingRoomKey = null;
+      });
+    }
 
     // Allow enter key in modal
-    if(pwInput) { pwInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') {
-        document.getElementById('modal-join-btn').click();
+    if (pwInput) {
+      pwInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && document.getElementById('modal-join-btn')) {
+          document.getElementById('modal-join-btn').click();
+        }
+      });
+    }
+
+    const renderedChatMsgKeys = new Set();
+
+    function getLocalChatHistory(roomKey) {
+      try {
+        return JSON.parse(localStorage.getItem('drag0n_chat_' + roomKey) || '[]');
+      } catch (e) {
+        return [];
       }
-    }); }
+    }
+
+    function saveLocalChatMessage(roomKey, msg) {
+      try {
+        const hist = getLocalChatHistory(roomKey);
+        hist.push(msg);
+        localStorage.setItem('drag0n_chat_' + roomKey, JSON.stringify(hist.slice(-100)));
+      } catch (e) {}
+    }
 
     function enterRoom(roomKey) {
+      // Detach previous Firebase listener to prevent duplicate messages across channels
+      if (messagesRef && typeof messagesRef.off === 'function') {
+        try { messagesRef.off(); } catch (e) {}
+      }
+
       currentRoom = roomKey;
-      chatMsgs.innerHTML = `<div style="text-align:center;color:#34d399;margin-top:10px;font-weight:700;">🟢 Joined ${ROOMS[roomKey].name} Channel! Type a message below.</div>`;
+      renderedChatMsgKeys.clear();
+      if (chatMsgs) {
+        chatMsgs.innerHTML = `<div style="text-align:center;color:#34d399;margin-top:10px;font-weight:700;">🟢 Joined ${ROOMS[roomKey].name} Channel! Type a message below.</div>`;
+      }
 
       const savedUser = localStorage.getItem('drag0n_user');
       currentProfile = savedUser || (chatProfSel && chatProfSel.value ? chatProfSel.value : 'Dragon') || 'Dragon';
@@ -457,31 +473,47 @@
       const statusEl = document.getElementById('chat-status-text');
       if (statusEl) statusEl.textContent = `Connected: ${ROOMS[roomKey].name} Channel`;
 
-      if(chatInp) {
+      if (chatInp) {
         chatInp.disabled = false;
         chatInp.placeholder = "Type a message or use /roll, /flip, /joke...";
+        chatInp.focus();
       }
-      if(chatBtn) {
+      if (chatBtn) {
         chatBtn.disabled = false;
       }
 
-      // Attempt to load from Firebase if configured
+      // Render saved local messages first so chat works immediately offline/locally
+      const localHistory = getLocalChatHistory(roomKey);
+      localHistory.forEach(m => {
+        const dedupeKey = `${m.timestamp}_${m.profile}_${m.text}`;
+        if (!renderedChatMsgKeys.has(dedupeKey)) {
+          renderedChatMsgKeys.add(dedupeKey);
+          displayMessage(m.profile, m.text, m.timestamp);
+        }
+      });
+
+      // Attempt to sync live with Firebase
       try {
         messagesRef = db.ref(`rooms/${roomKey}/messages`);
         typingRef = db.ref(`rooms/${roomKey}/typing`);
 
         messagesRef.limitToLast(100).on("child_added", snap => {
           const m = snap.val();
-          displayMessage(m.profile, m.text, m.timestamp);
+          if (!m || !m.text) return;
+          const dedupeKey = `${m.timestamp}_${m.profile}_${m.text}`;
+          if (!renderedChatMsgKeys.has(dedupeKey)) {
+            renderedChatMsgKeys.add(dedupeKey);
+            displayMessage(m.profile, m.text, m.timestamp);
+            saveLocalChatMessage(roomKey, m);
+          }
         });
-
       } catch (e) {
-        console.warn("Firebase not fully configured. Falling back to local visual layout for now.");
+        console.warn("Firebase unavailable. Using local chat storage.");
       }
     }
 
     // PROFILE SELECTION (OPTIONAL SWAP)
-    if(chatProfSel) {
+    if (chatProfSel) {
       chatProfSel.addEventListener("change", () => {
         currentProfile = chatProfSel.value;
       });
@@ -490,8 +522,9 @@
     // QUICK STICKERS & COMMAND CHIPS
     window.sendQuickSticker = function(stickerText) {
       if (!currentRoom) {
-        alert("Please select a room channel first!");
-        return;
+        // Auto-join Forest channel for instant convenience
+        if (chatRoomSel) chatRoomSel.value = 'Forest';
+        enterRoom('Forest');
       }
       if (chatInp) {
         chatInp.value = stickerText;
@@ -500,8 +533,8 @@
     };
 
     // SEND MESSAGE
-    if(chatBtn) { chatBtn.onclick = sendMessage; }
-    if(chatInp) { chatInp.onkeypress = e => { if (e.key === "Enter") sendMessage(); }; }
+    if (chatBtn) { chatBtn.onclick = sendMessage; }
+    if (chatInp) { chatInp.onkeypress = e => { if (e.key === "Enter") sendMessage(); }; }
 
     function sendMessage() {
       if (!currentRoom || !currentProfile) return;
@@ -525,18 +558,25 @@
         text = `💡 [Dragon Joke] ${dragonJokes[Math.floor(Math.random() * dragonJokes.length)]}`;
       }
 
+      const msgObj = {
+        profile: currentProfile,
+        text,
+        timestamp: Date.now()
+      };
+
+      // Always display & persist immediately locally so sending never silently fails
+      const dedupeKey = `${msgObj.timestamp}_${msgObj.profile}_${msgObj.text}`;
+      renderedChatMsgKeys.add(dedupeKey);
+      displayMessage(msgObj.profile, msgObj.text, msgObj.timestamp);
+      saveLocalChatMessage(currentRoom, msgObj);
+
+      // Push to Firebase for live multi-user sync
       if (messagesRef) {
         try {
-          messagesRef.push({
-            profile: currentProfile,
-            text,
-            timestamp: Date.now()
-          });
+          messagesRef.push(msgObj);
         } catch (e) {
-          displayMessage(currentProfile, text, Date.now());
+          console.warn("Firebase push failed, message kept locally.");
         }
-      } else {
-        displayMessage(currentProfile, text, Date.now());
       }
 
       if (window.addXP) window.addXP(5);
@@ -970,6 +1010,12 @@
 
                 if(userData.xp !== undefined) localStorage.setItem('drag0n_xp', userData.xp);
                 if(userData.purchases) localStorage.setItem('drag0n_purchases', JSON.stringify(userData.purchases));
+                if(userData.activeLoan) localStorage.setItem('drag0n_active_loan', JSON.stringify(userData.activeLoan));
+                if(userData.gameBanUntil) {
+                  const localBan = parseInt(localStorage.getItem('drag0n_game_ban_until') || '0', 10);
+                  localStorage.setItem('drag0n_game_ban_until', String(Math.max(localBan, userData.gameBanUntil)));
+                }
+                if(window.DragonBank && window.DragonBank.renderBankUI) window.DragonBank.renderBankUI();
                 
                 registerModal.style.display = 'none';
                 updateProfileWidget();

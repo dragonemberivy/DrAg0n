@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Visitor Tracker & Ban Sheet - DrAg0n</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 780px;
+    }
+    .sheet-table th, .sheet-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      vertical-align: middle;
+    }
+    .sheet-table th {
+      color: #94a3b8;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      background: rgba(11, 14, 23, 0.75);
+    }
+    .sheet-table tr:hover td {
+      background: rgba(255,255,255,0.03);
+    }
+    .stat-tile {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 16px;
+      padding: 1.2rem 1.4rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="index.html" class="top-nav-logo">
+      <span class="gradient-text" style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em;">DRAG0N</span>
+    </a>
+    <div class="top-nav-links">
+      <a href="index.html" class="top-nav-link">Home</a>
+      <a href="games.html" class="top-nav-link">Arcade</a>
+      <a href="shop.html" class="top-nav-link">Store</a>
+      <a href="bank.html" class="top-nav-link">Bank</a>
+      <a href="admin.html" class="top-nav-link active">Admin Sheet</a>
+    </div>
+    <div class="top-nav-actions">
+      <a href="shop.html" style="background: linear-gradient(135deg, #eab308, #f59e0b); padding: 7px 18px; border-radius: 20px; font-weight: 800; color: #0f172a; text-decoration: none; font-size: 0.85rem;">Shop</a>
+      <div id="profile-widget" class="profile-pill">
+        <div style="display: flex; flex-direction: column;">
+          <span id="pw-name" style="font-weight: bold; color: var(--accent); font-size: 0.85rem;">Profile</span>
+          <span id="pw-dc" style="color: #eab308; font-size: 0.75rem; font-weight: bold;">0 DC</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- NON-OWNER ACCESS DENIED SCREEN -->
+  <div id="admin-access-denied" style="display:none; max-width:560px; margin:6rem auto; padding:2rem; text-align:center;">
+    <div class="glass-card" style="border-color:#ef4444; padding:2.5rem;">
+      <div style="font-size:3.2rem; margin-bottom:0.8rem;">🔒</div>
+      <h1 style="font-size:2rem; color:#f87171; margin-bottom:0.6rem;">Owner Only</h1>
+      <p style="color:var(--text-muted); margin-bottom:1.5rem;">
+        This visitor tracking sheet and ban panel is strictly private and visible only to the website owner.
+      </p>
+      <a href="index.html" style="text-decoration:none; padding:0.75rem 1.8rem; border-radius:12px; background:linear-gradient(135deg,#38bdf8,#818cf8); color:#0b0e17; font-weight:800;">Return Home</a>
+    </div>
+  </div>
+
+  <!-- OWNER-ONLY DASHBOARD -->
+  <main class="container" id="admin-dashboard" style="display:none;">
+    <header style="padding: 2rem 0 1.5rem; text-align: center;">
+      <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); padding: 0.35rem 1.2rem; border-radius: 9999px; font-size: 0.78rem; font-weight: 800; color: #fca5a5; letter-spacing: 0.08em; margin-bottom: 1rem;">
+        PRIVATE OWNER CONTROL PANEL
+      </div>
+      <h1 style="font-size: clamp(2.1rem, 4.5vw, 3.3rem); font-weight: 800; margin-bottom: 0.4rem;">
+        <span class="gradient-text">Visitor Tracking Sheet</span>
+      </h1>
+      <p style="color: var(--text-muted); max-width: 640px; margin: 0 auto;">
+        Monitor everyone who has visited DrAg0n, review their activity, ban or unban accounts/devices, and toggle holiday 20% off Dragon Store sales.
+      </p>
+    </header>
+
+    <!-- Summary Stats -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:1rem; margin-bottom:2rem;">
+      <div class="stat-tile">
+        <div style="font-size:0.75rem; color:#94a3b8; font-weight:800;">TOTAL VISITORS</div>
+        <div id="stat-total-visitors" style="font-size:2rem; font-weight:800; color:#38bdf8;">0</div>
+      </div>
+      <div class="stat-tile">
+        <div style="font-size:0.75rem; color:#94a3b8; font-weight:800;">TOTAL PAGE VISITS</div>
+        <div id="stat-total-visits" style="font-size:2rem; font-weight:800; color:#34d399;">0</div>
+      </div>
+      <div class="stat-tile">
+        <div style="font-size:0.75rem; color:#94a3b8; font-weight:800;">CURRENTLY BANNED</div>
+        <div id="stat-total-banned" style="font-size:2rem; font-weight:800; color:#f87171;">0</div>
+      </div>
+      <div class="stat-tile">
+        <div style="font-size:0.75rem; color:#94a3b8; font-weight:800;">HOLIDAY 20% SALE</div>
+        <div id="stat-holiday-status" style="font-size:1.15rem; font-weight:800; color:#fbbf24; margin-top:6px;">Checking...</div>
+      </div>
+    </div>
+
+    <!-- Holiday Discount Override Control -->
+    <div class="glass-card" style="margin-bottom:2rem; border-color:rgba(251,191,36,0.35);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h3 style="color:#fbbf24; margin-bottom:0.25rem;">🎉 Dragon Store Holiday 20% Off Control</h3>
+          <p style="font-size:0.86rem; margin:0; color:var(--text-muted);">
+            Major holidays apply 20% off automatically. You can also turn on a custom holiday sale anytime:
+          </p>
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="custom-holiday-name" placeholder="e.g. Dragon Day" style="margin:0; padding:0.55rem 0.9rem; border-radius:10px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.16); color:#fff; width:170px;">
+          <button onclick="activateCustomHoliday()" style="padding:0.55rem 1.1rem; border-radius:10px; background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#0b0e17; font-weight:800; border:none; cursor:pointer; font-size:0.85rem;">Enable 20% Off</button>
+          <button onclick="clearCustomHoliday()" style="padding:0.55rem 1.1rem; border-radius:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#fff; font-weight:700; cursor:pointer; font-size:0.85rem;">Use Auto Calendar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visitor Tracking Sheet -->
+    <div class="glass-card" style="padding:1.5rem; overflow:hidden;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
+        <h2 style="font-size:1.45rem; margin:0;">All Visitors Log</h2>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <input type="text" id="visitor-search-input" oninput="renderVisitorTable()" placeholder="Search name, device, page..." style="margin:0; padding:0.55rem 1rem; border-radius:10px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.16); color:#fff; width:230px;">
+          <button onclick="refreshVisitorsFromCloud()" style="padding:0.55rem 1.1rem; border-radius:10px; background:rgba(56,189,248,0.18); border:1px solid #38bdf8; color:#38bdf8; font-weight:800; cursor:pointer; font-size:0.85rem;">Refresh Sheet</button>
+          <button onclick="exportVisitorsCSV()" style="padding:0.55rem 1.1rem; border-radius:10px; background:rgba(52,211,153,0.18); border:1px solid #34d399; color:#34d399; font-weight:800; cursor:pointer; font-size:0.85rem;">Export CSV</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto; border-radius:12px; border:1px solid rgba(255,255,255,0.08);">
+        <table class="sheet-table">
+          <thead>
+            <tr>
+              <th>Visitor</th>
+              <th>Device</th>
+              <th>Visits</th>
+              <th>First Visit</th>
+              <th>Last Visit</th>
+              <th>Last Page</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="visitor-sheet-tbody">
+            <tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:2rem;">Loading visitors...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="assets/js/sprites.js"></script>
+  <script src="assets/js/main.js?v=3"></script>
+  <script src="assets/js/loans.js"></script>
+  <script src="assets/js/holidays.js"></script>
+  <script src="assets/js/visitor-tracker.js"></script>
+  <script>
+    let cachedVisitors = {};
+    let cachedBans = {};
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function updateHolidayStat() {
+      const el = document.getElementById('stat-holiday-status');
+      if (!el || !window.DragonHolidays) return;
+      const h = window.DragonHolidays.getActiveHoliday();
+      if (h) {
+        el.innerHTML = `${h.icon || '🎉'} ${esc(h.name)} (-20%)`;
+        el.style.color = '#4ade80';
+      } else {
+        el.textContent = 'Inactive Today';
+        el.style.color = '#94a3b8';
+      }
+    }
+
+    function activateCustomHoliday() {
+      const inp = document.getElementById('custom-holiday-name');
+      const name = (inp && inp.value.trim()) || 'Special Holiday';
+      window.DragonHolidays.setManualHolidayOverride(true, name, '🎉');
+      updateHolidayStat();
+      alert(`🎉 "${name}" 20% Off sale is now active in the Dragon Store!`);
+    }
+
+    function clearCustomHoliday() {
+      window.DragonHolidays.setManualHolidayOverride(false);
+      updateHolidayStat();
+      alert('Switched back to automatic calendar holiday detection.');
+    }
+
+    function refreshVisitorsFromCloud() {
+      cachedVisitors = window.DragonTracker.loadLocalVisitors();
+      cachedBans = window.DragonTracker.loadLocalBans();
+      renderVisitorTable();
+
+      const db = window.DragonTracker.getFirebaseDb();
+      if (db) {
+        Promise.all([
+          db.ref('analytics/visitors').once('value'),
+          db.ref('bans').once('value')
+        ]).then(([vSnap, bSnap]) => {
+          cachedVisitors = Object.assign({}, cachedVisitors, vSnap.val() || {});
+          cachedBans = Object.assign({}, cachedBans, bSnap.val() || {});
+          localStorage.setItem('drag0n_visitors_log', JSON.stringify(cachedVisitors));
+          localStorage.setItem('drag0n_site_bans', JSON.stringify(cachedBans));
+          renderVisitorTable();
+        }).catch(() => {});
+      }
+    }
+
+    function handleBan(key, username) {
+      const daysStr = prompt(`Ban "${username}" for how many days?\nEnter 0 for PERMANENT ban, or a number (e.g. 10 for 10 days):`, '0');
+      if (daysStr === null) return;
+      const days = Math.max(0, parseInt(daysStr, 10) || 0);
+      const reason = prompt('Reason for ban:', 'Violated site rules') || 'Banned by owner';
+      if (window.DragonTracker.banVisitor(key, username, reason, days)) {
+        refreshVisitorsFromCloud();
+        alert(`⛔ Banned ${username} (${days > 0 ? days + ' days' : 'Permanent'}).`);
+      }
+    }
+
+    function handleUnban(key, username) {
+      if (!confirm(`Unban "${username}"?`)) return;
+      if (window.DragonTracker.unbanVisitor(key)) {
+        refreshVisitorsFromCloud();
+        alert(`✅ Unbanned ${username}.`);
+      }
+    }
+
+    function renderVisitorTable() {
+      const tbody = document.getElementById('visitor-sheet-tbody');
+      if (!tbody) return;
+
+      const query = ((document.getElementById('visitor-search-input') || {}).value || '').toLowerCase().trim();
+      const rows = Object.values(cachedVisitors).sort((a, b) => (b.lastVisit || 0) - (a.lastVisit || 0));
+
+      let totalVisits = 0;
+      let totalBanned = 0;
+      const now = Date.now();
+
+      rows.forEach(r => {
+        totalVisits += (r.visitCount || 0);
+        const ban = cachedBans[r.key];
+        if (ban && ban.banned && (!ban.expiresAt || ban.expiresAt > now)) {
+          totalBanned++;
+        }
+      });
+
+      document.getElementById('stat-total-visitors').textContent = rows.length;
+      document.getElementById('stat-total-visits').textContent = totalVisits;
+      document.getElementById('stat-total-banned').textContent = totalBanned;
+
+      const filtered = rows.filter(r => {
+        if (!query) return true;
+        return (r.username || '').toLowerCase().includes(query) ||
+               (r.device || '').toLowerCase().includes(query) ||
+               (r.lastPage || '').toLowerCase().includes(query) ||
+               (r.key || '').toLowerCase().includes(query);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:2rem;">No visitors match your search yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(v => {
+        const ban = cachedBans[v.key];
+        const isBanned = ban && ban.banned && (!ban.expiresAt || ban.expiresAt > now);
+        const statusBadge = v.isOwner
+          ? `<span style="background:rgba(251,191,36,0.2); color:#fbbf24; padding:3px 10px; border-radius:9999px; font-size:0.72rem; font-weight:800;">👑 OWNER</span>`
+          : (isBanned
+              ? `<span style="background:rgba(239,68,68,0.2); color:#f87171; padding:3px 10px; border-radius:9999px; font-size:0.72rem; font-weight:800;">⛔ BANNED${ban.expiresAt ? ' (' + Math.ceil((ban.expiresAt - now)/86400000) + 'd)' : ''}</span>`
+              : `<span style="background:rgba(52,211,153,0.18); color:#34d399; padding:3px 10px; border-radius:9999px; font-size:0.72rem; font-weight:800;">ACTIVE</span>`);
+
+        const actionsHtml = v.isOwner
+          ? `<span style="color:#64748b; font-size:0.78rem;">Protected</span>`
+          : (isBanned
+              ? `<button onclick="handleUnban('${esc(v.key)}', '${esc(v.username)}')" style="padding:5px 12px; border-radius:8px; background:rgba(52,211,153,0.2); border:1px solid #34d399; color:#34d399; font-weight:800; font-size:0.76rem; cursor:pointer;">Unban</button>`
+              : `<button onclick="handleBan('${esc(v.key)}', '${esc(v.username)}')" style="padding:5px 12px; border-radius:8px; background:rgba(239,68,68,0.2); border:1px solid #ef4444; color:#f87171; font-weight:800; font-size:0.76rem; cursor:pointer;">Ban</button>`);
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700; color:#fff;">${esc(v.username)}</div>
+              <div style="font-size:0.72rem; color:#64748b; font-family:monospace;">${esc(v.key)}</div>
+            </td>
+            <td>${esc(v.device || 'Browser')}</td>
+            <td style="font-weight:700; color:#38bdf8;">${v.visitCount || 1}</td>
+            <td style="color:#cbd5e1; font-size:0.8rem;">${v.firstVisit ? new Date(v.firstVisit).toLocaleString() : '-'}</td>
+            <td style="color:#cbd5e1; font-size:0.8rem;">${v.lastVisit ? new Date(v.lastVisit).toLocaleString() : '-'}</td>
+            <td><code style="background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:6px; font-size:0.78rem;">${esc(v.lastPage || '-')}</code></td>
+            <td>${statusBadge}</td>
+            <td>${actionsHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportVisitorsCSV() {
+      const rows = Object.values(cachedVisitors);
+      const header = ['Key', 'Username', 'Device', 'VisitCount', 'FirstVisit', 'LastVisit', 'LastPage', 'Banned'];
+      const lines = [header.join(',')];
+      rows.forEach(r => {
+        const isBanned = cachedBans[r.key] && cachedBans[r.key].banned ? 'YES' : 'NO';
+        lines.push([
+          r.key,
+          '"' + String(r.username || '').replace(/"/g, '""') + '"',
+          r.device || '',
+          r.visitCount || 1,
+          r.firstVisit ? new Date(r.firstVisit).toISOString() : '',
+          r.lastVisit ? new Date(r.lastVisit).toISOString() : '',
+          r.lastPage || '',
+          isBanned
+        ].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'drag0n-visitors-sheet.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('drag0n_owner') === 'true') {
+        document.getElementById('admin-dashboard').style.display = 'block';
+        updateHolidayStat();
+        refreshVisitorsFromCloud();
+      } else {
+        document.getElementById('admin-access-denied').style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

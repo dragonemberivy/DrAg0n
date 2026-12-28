@@ -85,7 +85,13 @@
   </header>
 
   <main class="container">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
+    <!-- Dragon Bank / Loan Status Banner -->
+    <div id="shop-loan-status-banner" style="margin-top: 1rem; margin-bottom: 1.5rem;"></div>
+
+    <!-- Holiday 20% Off Discount Banner (shown automatically on any holiday) -->
+    <div id="shop-holiday-banner" style="display: none; margin-bottom: 1.5rem;"></div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 1.5rem;">
       
       <div class="shop-item" onclick="window.buyItem('chatColor', 'gold', 50)">
         <div class="shop-item-icon" data-sprite="SHOP_GOLD_CHAT"></div>
@@ -179,6 +185,9 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="assets/js/main.js?v=3"></script>
+  <script src="assets/js/loans.js"></script>
+  <script src="assets/js/holidays.js"></script>
+  <script src="assets/js/visitor-tracker.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       // Render sprites on shop item cards
@@ -194,16 +203,60 @@
         });
       }
 
+      // Check active holiday for 20% discount
+      const activeHoliday = window.DragonHolidays ? window.DragonHolidays.getActiveHoliday() : null;
+      const discountRate = activeHoliday ? 0.20 : 0;
+
+      function getEffectivePrice(baseCost) {
+        if (!activeHoliday) return baseCost;
+        return Math.max(1, Math.round(baseCost * (1 - discountRate)));
+      }
+
+      if (activeHoliday) {
+        const banner = document.getElementById('shop-holiday-banner');
+        if (banner) {
+          banner.style.display = 'block';
+          banner.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:linear-gradient(135deg, rgba(236,72,153,0.18), rgba(251,191,36,0.18)); border:1px solid rgba(251,191,36,0.55); padding:1rem 1.4rem; border-radius:16px; box-shadow:0 8px 25px rgba(251,191,36,0.18);">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span style="font-size:2rem;">${activeHoliday.icon || '🎉'}</span>
+                <div>
+                  <div style="font-weight:800; color:#fef08a; font-size:1.05rem;">${activeHoliday.name} Sale — 20% OFF Everything!</div>
+                  <div style="font-size:0.86rem; color:#e2e8f0;">Enjoy automatic 20% holiday savings on every item in the Dragon Store (including Clan founding).</div>
+                </div>
+              </div>
+              <span style="background:linear-gradient(135deg,#ec4899,#fbbf24); color:#0b0e17; font-weight:800; padding:6px 14px; border-radius:9999px; font-size:0.8rem; letter-spacing:0.05em;">-20% APPLIED</span>
+            </div>
+          `;
+        }
+
+        // Update displayed prices on every shop card
+        document.querySelectorAll('.shop-item').forEach(card => {
+          const priceEl = card.querySelector('.shop-price');
+          if (!priceEl) return;
+          const match = priceEl.textContent.match(/(\d+)\s*DC/i);
+          if (!match) return;
+          const baseCost = parseInt(match[1], 10);
+          const discounted = getEffectivePrice(baseCost);
+          const coinHtml = window.DragonSprites ? window.DragonSprites.renderSVG('DRAGON_COIN', 16) : '';
+          priceEl.innerHTML = `<span class="price-coin">${coinHtml}</span><span style="text-decoration:line-through; color:#94a3b8; font-size:0.95rem; margin-right:4px;">${baseCost}</span><span style="color:#4ade80; font-weight:800;">${discounted} DC</span><span style="background:rgba(74,222,128,0.18); color:#4ade80; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:9999px; margin-left:4px;">-20%</span>`;
+        });
+      }
+
       window.updateShopBalance = function() {
         const dc = parseInt(localStorage.getItem('drag0n_dc') || '0');
         document.getElementById('shop-dc-balance').textContent = dc + " DC";
       };
       
       window.buyItem = function(type, value, cost) {
+        const finalCost = getEffectivePrice(cost);
         let dc = parseInt(localStorage.getItem('drag0n_dc') || '0');
-        if (dc >= cost) {
-          if (confirm(`Purchase for ${cost} DC?`)) {
-            dc -= cost;
+        if (dc >= finalCost) {
+          const label = activeHoliday
+            ? `Purchase for ${finalCost} DC (${activeHoliday.name} 20% off ${cost} DC)?`
+            : `Purchase for ${finalCost} DC?`;
+          if (confirm(label)) {
+            dc -= finalCost;
             localStorage.setItem('drag0n_dc', dc);
             
             let unlocked = JSON.parse(localStorage.getItem('drag0n_purchases') || '{}');
@@ -220,7 +273,7 @@
             if (window.updateProfileWidget) window.updateProfileWidget();
           }
         } else {
-          alert('Not enough Dragon Coins (DC)! Play games or chat to earn more.');
+          alert('Not enough Dragon Coins (DC)! Play games, chat, or visit the Dragon Bank for a loan.');
         }
       };
       
@@ -228,11 +281,16 @@
     });
   
       window.createClan = function() {
+        const activeHoliday = window.DragonHolidays ? window.DragonHolidays.getActiveHoliday() : null;
+        const finalCost = activeHoliday ? Math.max(1, Math.round(2000 * 0.8)) : 2000;
         let dc = parseInt(localStorage.getItem('drag0n_dc') || '0');
-        if (dc >= 2000) {
-          const tag = prompt("Enter a 3-4 letter Clan Tag:");
+        if (dc >= finalCost) {
+          const msg = activeHoliday
+            ? `Found a Clan for ${finalCost} DC (${activeHoliday.name} 20% off 2000 DC)!\nEnter a 3-4 letter Clan Tag:`
+            : "Enter a 3-4 letter Clan Tag:";
+          const tag = prompt(msg);
           if (tag && tag.length >= 2 && tag.length <= 4) {
-            dc -= 2000;
+            dc -= finalCost;
             localStorage.setItem('drag0n_dc', dc);
             
             let unlocked = JSON.parse(localStorage.getItem('drag0n_purchases') || '{}');
@@ -247,7 +305,7 @@
             window.updateShopBalance();
           }
         } else {
-          alert('Not enough DC to found a Clan!');
+          alert(`Not enough DC to found a Clan! (${finalCost} DC required)`);
         }
       };
 </script>

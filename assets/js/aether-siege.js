@@ -262,11 +262,11 @@
 
   // Boss Roster with custom vector sprites
   const BOSS_TYPES = [
-    { name: 'Gorgon Stone Hydra', spriteKey: 'BOSS_GORGON', hpMult: 35, color: '#10b981', desc: 'Petrifies nearby units and turns defense to stone!' },
-    { name: 'Bedlam Mad Jester', spriteKey: 'BOSS_BEDLAM', hpMult: 32, color: '#f43f5e', desc: 'Scrambles guardian positions on the board!' },
-    { name: 'Warlock Void Weaver', spriteKey: 'BOSS_WARLOCK', hpMult: 38, color: '#a855f7', desc: 'Casts dark void circles that purge buffs!' },
-    { name: 'Tribunal Arbiter', spriteKey: 'BOSS_TRIBUNAL', hpMult: 42, color: '#fbbf24', desc: 'Astral scales of judgment halve higher rank damage!' },
-    { name: 'Puppeteer Strings', spriteKey: 'BOSS_PUPPETEER', hpMult: 40, color: '#818cf8', desc: 'Pulls units with puppet strings to reduce attack speed!' }
+    { name: 'Gorgon Stone Hydra (Medusa)', spriteKey: 'BOSS_GORGON', hpMult: 16, color: '#10b981', ability: 'petrify', desc: 'Briefly petrifies 1 guardian to stone every 6s!' },
+    { name: 'Bedlam Mad Jester', spriteKey: 'BOSS_BEDLAM', hpMult: 18, color: '#f43f5e', ability: 'slow', desc: 'Slows random guardians periodically!' },
+    { name: 'Warlock Void Weaver', spriteKey: 'BOSS_WARLOCK', hpMult: 20, color: '#a855f7', ability: 'purge', desc: 'Casts dark void pulses!' },
+    { name: 'Tribunal Arbiter', spriteKey: 'BOSS_TRIBUNAL', hpMult: 22, color: '#fbbf24', ability: 'judgment', desc: 'Tests your board with astral judgment!' },
+    { name: 'Puppeteer Strings', spriteKey: 'BOSS_PUPPETEER', hpMult: 21, color: '#818cf8', ability: 'tangle', desc: 'Pulls units with puppet strings to reduce attack speed!' }
   ];
 
   // Game state
@@ -398,6 +398,7 @@
       bloodCurse: false,
       isBoss: isBoss,
       bossInfo: bossInfo,
+      bossAbilityTimer: isBoss ? 4.5 : 0,
       radius: isBoss ? 28 : 13,
       color: isBoss ? bossInfo.color : (wave % 3 === 0 ? '#38bdf8' : (wave % 2 === 0 ? '#fbbf24' : '#f43f5e'))
     });
@@ -738,7 +739,12 @@
         localStorage.setItem('drag0n_dc', (curDC + bonusDC).toString());
         if (window.addXP) window.addXP(250);
         if (window.updateProfileWidget) window.updateProfileWidget();
-        alert(`🏆 BOSS DEFEATED! Earned +${bonusDC} Dragon Coins & +250 XP!`);
+        floatingTexts.push({ x: 270, y: 270, text: `BOSS DEFEATED! +${bonusDC} DC & +250 XP`, color: '#fbbf24', life: 120 });
+      }
+
+      // Clear any leftover petrify timers when wave advances
+      for (let tile of grid) {
+        if (tile.unit && tile.unit.petrifiedTimer > 0) tile.unit.petrifiedTimer = 0;
       }
 
       startWave(wave + 1);
@@ -765,6 +771,21 @@
 
       if (c.corrodeTimer > 0) {
         c.corrodeTimer -= dt;
+      }
+
+      // Boss special ability timer (e.g., Medusa / Gorgon Stone Gaze)
+      if (c.isBoss && c.bossInfo) {
+        c.bossAbilityTimer = (c.bossAbilityTimer || 0) - dt;
+        if (c.bossAbilityTimer <= 0) {
+          c.bossAbilityTimer = 6.5;
+          const activeTiles = grid.filter(t => t.unit && !(t.unit.petrifiedTimer > 0));
+          if (activeTiles.length > 0 && c.bossInfo.ability === 'petrify') {
+            const victim = activeTiles[Math.floor(Math.random() * activeTiles.length)];
+            victim.unit.petrifiedTimer = 1.8;
+            floatingTexts.push({ x: victim.x + 47, y: victim.y - 4, text: `STONE GAZE!`, color: '#94a3b8', life: 55 });
+            createSparkles(victim.x + 47, victim.y + 25, '#94a3b8', 10);
+          }
+        }
       }
 
       let effSpeed = c.speed;
@@ -817,7 +838,12 @@
     const totalDHRanks = getTotalDHRanks();
 
     for (let tile of grid) {
-      if (!tile.unit || creeps.length === 0) continue;
+      if (!tile.unit) continue;
+      if (tile.unit.petrifiedTimer > 0) {
+        tile.unit.petrifiedTimer = Math.max(0, tile.unit.petrifiedTimer - dt);
+        continue; // Brief Medusa stone gaze pause
+      }
+      if (creeps.length === 0) continue;
 
       const u = tile.unit;
       const def = UNIT_ARCHETYPES[u.typeKey];
@@ -1155,6 +1181,17 @@
           ctx.textAlign = 'center';
           ctx.fillText('CORAL', tile.x + 65, tile.y + 40);
         }
+
+        if (u.petrifiedTimer > 0) {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.52)';
+          ctx.beginPath();
+          ctx.roundRect(tile.x + 4, tile.y + 4, tile.w - 8, tile.h - 8, 8);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('STONE', tile.x + tile.w / 2, tile.y + 30);
+        }
       }
     }
 
@@ -1222,6 +1259,34 @@
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Render Boss Health Banner at top of canvas when a boss is active
+    const activeBoss = creeps.find(c => c.isBoss && c.bossInfo);
+    if (activeBoss) {
+      const bPct = Math.max(0, Math.min(1, activeBoss.hp / activeBoss.maxHp));
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
+      ctx.strokeStyle = activeBoss.bossInfo.color || '#10b981';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(24, 14, CANVAS_WIDTH - 48, 46, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`BOSS: ${activeBoss.bossInfo.name}`, 38, 33);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${Math.max(0, Math.ceil(activeBoss.hp))} / ${Math.ceil(activeBoss.maxHp)} HP`, CANVAS_WIDTH - 38, 33);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(38, 41, CANVAS_WIDTH - 76, 10);
+      ctx.fillStyle = activeBoss.bossInfo.color || '#10b981';
+      ctx.fillRect(38, 41, (CANVAS_WIDTH - 76) * bPct, 10);
     }
 
     // Render Floating Text
