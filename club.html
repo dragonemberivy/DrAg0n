@@ -65,7 +65,73 @@
     </style>
 
     <section id="book-club-section">
-      <h2 class="section-title">Dragon's Book Club (Ages 10-15)</h2>
+      <h2 class="section-title">Dragon's Book Club Lounge</h2>
+
+      <!-- READER STATS & RANK BAR -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:1rem; margin-bottom:2rem;">
+        <div class="glass-card" style="padding:1.1rem 1.3rem; border-color:rgba(168,85,247,0.4); text-align:center;">
+          <div style="font-size:0.72rem; color:#94a3b8; font-weight:800; letter-spacing:0.08em;">READER RANK</div>
+          <div id="bc-stat-rank" style="font-size:1.25rem; font-weight:800; color:#c084fc; margin-top:4px;">📖 Page Turner</div>
+        </div>
+        <div class="glass-card" style="padding:1.1rem 1.3rem; border-color:rgba(56,189,248,0.4); text-align:center;">
+          <div style="font-size:0.72rem; color:#94a3b8; font-weight:800; letter-spacing:0.08em;">TRIVIA BEST</div>
+          <div id="bc-stat-quiz" style="font-size:1.25rem; font-weight:800; color:#38bdf8; margin-top:4px;">0/10</div>
+        </div>
+        <div class="glass-card" style="padding:1.1rem 1.3rem; border-color:rgba(52,211,153,0.4); text-align:center;">
+          <div style="font-size:0.72rem; color:#94a3b8; font-weight:800; letter-spacing:0.08em;">READING SPRINTS</div>
+          <div id="bc-stat-sprints" style="font-size:1.25rem; font-weight:800; color:#34d399; margin-top:4px;">0</div>
+        </div>
+        <div class="glass-card" style="padding:1.1rem 1.3rem; border-color:rgba(251,191,36,0.4); text-align:center;">
+          <div style="font-size:0.72rem; color:#94a3b8; font-weight:800; letter-spacing:0.08em;">BOOK PROGRESS</div>
+          <div id="bc-stat-chapters" style="font-size:1.25rem; font-weight:800; color:#fbbf24; margin-top:4px;">0/4 Weeks</div>
+        </div>
+      </div>
+
+      <!-- FUN INTERACTIVE ROW: BOOK WHEEL + READING SPRINT TIMER -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:1.5rem; margin-bottom:2rem;">
+        <!-- Spin-the-Book Wheel -->
+        <div class="glass-card" style="border-color:rgba(251,191,36,0.45); background:linear-gradient(135deg, rgba(251,191,36,0.08), rgba(168,85,247,0.08)); text-align:center; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span style="background:rgba(251,191,36,0.2); color:#fbbf24; padding:3px 10px; border-radius:9999px; font-size:0.72rem; font-weight:800; letter-spacing:0.06em;">SURPRISE PICK</span>
+            <h3 style="color:#fff; font-size:1.45rem; margin:0.6rem 0 0.3rem;">Spin the Book Wheel</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem;">Can’t decide what to read next? Pick a mood and spin!</p>
+            <select id="bc-wheel-genre" style="margin:0 0 1rem; padding:0.55rem 0.9rem; border-radius:10px; background:rgba(11,14,23,0.85); color:#fff; border:1px solid rgba(251,191,36,0.4); font-weight:700;">
+              <option value="All">All Genres</option>
+              <option value="Sci-Fi & Fantasy">Sci-Fi & Fantasy</option>
+              <option value="Mystery">Mystery</option>
+              <option value="Adventure">Adventure</option>
+              <option value="Thrill & Gothic">Thrill & Gothic</option>
+            </select>
+            <div id="bc-wheel-result" style="min-height:110px; background:rgba(0,0,0,0.35); border:1px dashed rgba(251,191,36,0.4); border-radius:14px; padding:1rem; display:flex; flex-direction:column; justify-content:center; align-items:center; margin-bottom:1rem;">
+              <div style="font-size:2rem;">🎲</div>
+              <div style="font-size:0.88rem; color:#94a3b8;">Hit spin to discover your next adventure!</div>
+            </div>
+          </div>
+          <button id="bc-wheel-btn" type="button" onclick="window.BookClub.spinBookWheel()" style="width:100%; padding:0.8rem; border-radius:12px; background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#0b0e17; font-weight:800; border:none; cursor:pointer; font-size:0.95rem;">
+            🎡 Spin for Next Read!
+          </button>
+        </div>
+
+        <!-- Cozy Reading Sprint Timer -->
+        <div class="glass-card" style="border-color:rgba(52,211,153,0.45); background:linear-gradient(135deg, rgba(52,211,153,0.08), rgba(56,189,248,0.08)); text-align:center; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span style="background:rgba(52,211,153,0.2); color:#34d399; padding:3px 10px; border-radius:9999px; font-size:0.72rem; font-weight:800; letter-spacing:0.06em;">EARN +25 DC & +30 XP</span>
+            <h3 style="color:#fff; font-size:1.45rem; margin:0.6rem 0 0.3rem;">Reading Sprint Timer</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem;">Set a mini focus sprint and earn Dragon Coins when you finish!</p>
+            <div style="display:flex; justify-content:center; gap:0.5rem; margin-bottom:0.8rem;">
+              <button type="button" onclick="window.BookClub.setTimerMinutes(5)" style="padding:5px 12px; border-radius:9999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:#fff; font-weight:700; font-size:0.8rem; cursor:pointer;">5 min</button>
+              <button type="button" onclick="window.BookClub.setTimerMinutes(10)" style="padding:5px 12px; border-radius:9999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:#fff; font-weight:700; font-size:0.8rem; cursor:pointer;">10 min</button>
+              <button type="button" onclick="window.BookClub.setTimerMinutes(15)" style="padding:5px 12px; border-radius:9999px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:#fff; font-weight:700; font-size:0.8rem; cursor:pointer;">15 min</button>
+            </div>
+            <div id="bc-timer-display" style="font-size:3rem; font-weight:900; font-family:monospace; color:#34d399; background:rgba(0,0,0,0.38); border-radius:16px; padding:0.7rem; margin-bottom:0.6rem; border:1px solid rgba(52,211,153,0.28);">05:00</div>
+            <div id="bc-timer-msg" style="font-size:0.82rem; color:#94a3b8; min-height:20px; margin-bottom:0.8rem;">Ready to read?</div>
+          </div>
+          <button id="bc-timer-toggle" type="button" onclick="window.BookClub.toggleTimer()" style="width:100%; padding:0.8rem; border-radius:12px; background:linear-gradient(135deg,#34d399,#38bdf8); color:#0b0e17; font-weight:800; border:none; cursor:pointer; font-size:0.95rem;">
+            ▶ Start Sprint
+          </button>
+        </div>
+      </div>
+
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem;">
         
         <!-- Book of the Month -->
@@ -93,33 +159,58 @@
              <div id="meeting-countdown" style="font-size: 1.2rem; font-weight: bold; color: #fff;">Calculating...</div>
           </div>
 
-          <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; width: 100%; text-align: left;">
-            <h5 style="color: #fbbf24; margin-bottom: 0.5rem;">Reading Schedule</h5>
-            <ul style="list-style: none; padding: 0; font-size: 0.9rem; margin: 0;">
-              <li style="margin-bottom: 0.5rem;"><strong>Week 1:</strong> Chapters 1 - 9</li>
-              <li style="margin-bottom: 0.5rem;"><strong>Week 2:</strong> Chapters 10 - 18</li>
-              <li style="margin-bottom: 0.5rem;"><strong>Week 3:</strong> Chapters 19 - 27</li>
-              <li><strong>Week 4:</strong> Final Discussion & Review!</li>
+          <div style="background: rgba(0,0,0,0.25); padding: 1rem; border-radius: 12px; width: 100%; text-align: left;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <h5 style="color: #fbbf24; margin: 0;">Reading Schedule Checklist</h5>
+              <span id="bc-progress-label" style="font-size:0.75rem; font-weight:800; color:#34d399;">0% Complete</span>
+            </div>
+            <div style="height:8px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden; margin-bottom:0.8rem;">
+              <div id="bc-progress-fill" style="width:0%; height:100%; background:linear-gradient(90deg,#a855f7,#34d399); transition:width 0.3s ease;"></div>
+            </div>
+            <ul style="list-style: none; padding: 0; font-size: 0.9rem; margin: 0; display:flex; flex-direction:column; gap:0.55rem;">
+              <li><label style="cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="bc-week-1" onchange="window.BookClub.toggleWeek(1)"> <span><strong>Week 1:</strong> Chapters 1 - 9 (+20 DC)</span></label></li>
+              <li><label style="cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="bc-week-2" onchange="window.BookClub.toggleWeek(2)"> <span><strong>Week 2:</strong> Chapters 10 - 18 (+20 DC)</span></label></li>
+              <li><label style="cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="bc-week-3" onchange="window.BookClub.toggleWeek(3)"> <span><strong>Week 3:</strong> Chapters 19 - 27 (+20 DC)</span></label></li>
+              <li><label style="cursor:pointer; display:flex; align-items:center; gap:8px;"><input type="checkbox" id="bc-week-4" onchange="window.BookClub.toggleWeek(4)"> <span><strong>Week 4:</strong> Final Discussion & Review! (+20 DC)</span></label></li>
             </ul>
           </div>
         </div>
 
-        <!-- Literary Quiz Challenge Card -->
+        <!-- Literary Trivia Arena Card (10 Questions) -->
         <div class="glass-card" style="border-color: rgba(56, 189, 248, 0.4); text-align: center; display: flex; flex-direction: column; justify-content: space-between;">
           <div>
-            <h3 style="color: #38bdf8; margin-bottom: 0.5rem;">Book Club Quiz Challenge</h3>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Test your knowledge on public domain classics and earn +50 Dragon Coins & the Scholar Badge!</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <span style="background:rgba(56,189,248,0.18); color:#38bdf8; padding:3px 10px; border-radius:9999px; font-size:0.72rem; font-weight:800;">10-QUESTION ARENA</span>
+              <span id="quiz-progress-meta" style="font-size:0.78rem; font-weight:700; color:#fbbf24;">Question 1 / 10</span>
+            </div>
+            <h3 style="color: #38bdf8; margin-bottom: 0.4rem;">Book Club Trivia Arena</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.2rem;">Earn <strong>+15 DC & +20 XP</strong> for every right answer, plus bonus rewards at the end!</p>
             
             <div id="book-quiz-box" style="background: rgba(11, 14, 23, 0.6); padding: 1.25rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); text-align: left;">
-              <h4 id="quiz-question-text" style="color: #fff; font-size: 1rem; margin-bottom: 1rem;">1. Who created the famous detective Sherlock Holmes?</h4>
-              <div id="quiz-options-container" style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <button onclick="window.answerBookQuiz(0)" style="padding: 0.65rem 1rem; text-align: left; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff; cursor: pointer; font-size: 0.88rem;">A) Sir Arthur Conan Doyle</button>
-                <button onclick="window.answerBookQuiz(1)" style="padding: 0.65rem 1rem; text-align: left; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff; cursor: pointer; font-size: 0.88rem;">B) Bram Stoker</button>
-                <button onclick="window.answerBookQuiz(2)" style="padding: 0.65rem 1rem; text-align: left; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff; cursor: pointer; font-size: 0.88rem;">C) Mary Shelley</button>
-              </div>
-              <div id="quiz-result-msg" style="margin-top: 1rem; font-weight: 700; display: none;"></div>
+              <h4 id="quiz-question-text" style="color: #fff; font-size: 1.02rem; margin-bottom: 1rem;">Loading question...</h4>
+              <div id="quiz-options-container" style="display: flex; flex-direction: column; gap: 0.55rem;"></div>
+              <div id="quiz-result-msg" style="margin-top: 1rem; font-weight: 700; font-size: 0.88rem; line-height: 1.45; display: none;"></div>
+              <button id="quiz-next-btn" type="button" onclick="window.BookClub.nextQuizQuestion()" style="display:none; margin-top:0.9rem; width:100%; padding:0.65rem; border-radius:10px; background:linear-gradient(135deg,#38bdf8,#818cf8); color:#0b0e17; font-weight:800; border:none; cursor:pointer;">Next Question →</button>
             </div>
           </div>
+          <style>
+            .bc-quiz-opt {
+              padding: 0.7rem 1rem;
+              text-align: left;
+              background: rgba(255,255,255,0.05);
+              border: 1px solid rgba(255,255,255,0.12);
+              border-radius: 10px;
+              color: #fff;
+              cursor: pointer;
+              font-size: 0.9rem;
+              transition: all 0.15s ease;
+            }
+            .bc-quiz-opt:hover:not(:disabled) {
+              background: rgba(56,189,248,0.16);
+              border-color: #38bdf8;
+              transform: translateX(3px);
+            }
+          </style>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 2rem;">
@@ -295,31 +386,16 @@
         }
       </style>
 
-      <div id="poll-container" class="poll-card glass-card" style="max-width: 600px; margin: 0 auto; text-align: center; position: relative;">
-        <h3 id="poll-question" style="margin-bottom: 1.5rem; font-size: 1.8rem; color: #facc15;">What is the coolest fruit?</h3>
+      <div id="poll-container" class="poll-card glass-card" style="max-width: 640px; margin: 0 auto; text-align: center; position: relative;">
+        <h3 id="poll-question" style="margin-bottom: 1.5rem; font-size: 1.7rem; color: #facc15;">What genre should we read next month?</h3>
         
-        <div id="poll-options" style="display: flex; flex-direction: column; gap: 1rem;">
-          <div class="poll-btn" onclick="submitPoll('Apple')">🍎 Apple</div>
-          <div class="poll-btn" onclick="submitPoll('Banana')">🍌 Banana</div>
-          <div class="poll-btn" onclick="submitPoll('Pineapple')">🍍 Pineapple</div>
-        </div>
+        <div id="bc-poll-options" style="display: flex; flex-direction: column; gap: 0.85rem;"></div>
 
-        <div id="poll-results" style="display: none; flex-direction: column; align-items: center;">
-          <h3 style="color: #4ade80; text-shadow: 0 0 10px #4ade80; font-size: 2rem; margin-bottom: 1rem;">You voted! Pineapple Wins!</h3>
-          <img src="assets/images/neon_pineapple.gif" alt="Dancing Neon Pineapple" class="dancing-pineapple" style="width: 200px; margin-top: 1rem;">
+        <div id="poll-results" style="display: none; flex-direction: column; align-items: center; margin-top: 1.4rem;">
+          <h4 style="color: #4ade80; text-shadow: 0 0 10px #4ade80; font-size: 1.4rem; margin-bottom: 0.8rem;">Vote Recorded! +10 DC Earned!</h4>
+          <img src="assets/images/neon_pineapple.gif" alt="Dancing Neon Pineapple" class="dancing-pineapple" style="width: 150px;">
         </div>
       </div>
-      
-      <script>
-        function submitPoll(choice) {
-          document.getElementById('poll-options').style.display = 'none';
-          document.getElementById('poll-question').style.display = 'none';
-          document.getElementById('poll-results').style.display = 'flex';
-          
-          const container = document.getElementById('poll-container');
-          container.classList.add('neon-voted');
-        }
-      </script>
     </section>
 
   </main>
@@ -336,6 +412,7 @@
   <script src="assets/js/main.js?v=3"></script>
   <script src="assets/js/loans.js"></script>
   <script src="assets/js/visitor-tracker.js"></script>
+  <script src="assets/js/book-club.js"></script>
   <script src="assets/js/nms/core.js?v=30"></script>
   <script src="assets/js/mutation.js"></script>
   <script src="assets/js/companions.js"></script>
