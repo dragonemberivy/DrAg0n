@@ -6,6 +6,82 @@
   <title>Murder Mystery Detective - DrAg0n</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* Interactive Crime Scene Room */
+    .mm-room-canvas {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 20px;
+      border: 2px solid #38bdf8;
+      overflow: hidden;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.7), 0 14px 36px rgba(0, 0, 0, 0.45);
+      margin-bottom: 0.9rem;
+    }
+    .mm-room-grid {
+      position: absolute;
+      inset: 0;
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    .mm-room-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      background: rgba(5, 8, 16, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 14px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .mm-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 7px 11px !important;
+      border-radius: 14px !important;
+      background: rgba(11, 14, 23, 0.88) !important;
+      border: 2px solid rgba(255, 255, 255, 0.4) !important;
+      color: #fff !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55) !important;
+      animation: none !important;
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    .mm-hotspot:hover {
+      transform: translate(-50%, -50%) scale(1.12) !important;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.65) !important;
+      border-color: #fbbf24 !important;
+    }
+    .mm-hotspot-active {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.8) !important;
+    }
+    .mm-hotspot-icon { font-size: 1.45rem; line-height: 1; }
+    .mm-hotspot-label { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.03em; white-space: nowrap; }
+    @media (max-width: 600px) {
+      .mm-room-canvas { height: 300px; }
+      .mm-hotspot { padding: 5px 8px !important; }
+      .mm-hotspot-icon { font-size: 1.2rem; }
+      .mm-hotspot-label { font-size: 0.58rem; }
+    }
+    /* Ensure submit button is always clickable above decorative layers */
+    #mm-submit-btn {
+      position: relative;
+      z-index: 5;
+      pointer-events: auto;
+    }
+  </style>
 </head>
 <body>
   <!-- UNIFIED TOP NAVBAR -->
@@ -36,13 +112,13 @@
 
   <header style="padding: 2.5rem 1rem 1.5rem; text-align: center;">
     <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(236, 72, 153, 0.16); border: 1.5px solid rgba(236, 72, 153, 0.5); padding: 0.4rem 1.3rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 800; color: #f472b6; letter-spacing: 0.1em; margin-bottom: 1rem;">
-      DETECTIVE DEDUCTION MYSTERY
+      HARDCORE EDITION • 6 CASES • INTERACTIVE ROOM
     </div>
     <h1 style="font-size: clamp(2.5rem, 5.5vw, 4.2rem); font-weight: 900; margin-bottom: 0.6rem;">
       <span class="gradient-text-pink">Murder Mystery Files</span>
     </h1>
-    <p style="color: #cbd5e1; max-width: 680px; margin: 0 auto; font-size: 1.08rem;">
-      Search locked rooms for physical clues, interrogate suspects, present contradicting evidence, and accuse the <strong>Culprit, Weapon & Motive</strong> to win up to <strong>250 DC</strong> per case!
+    <p style="color: #cbd5e1; max-width: 700px; margin: 0 auto; font-size: 1.05rem;">
+      Explore interactive crime scenes, ignore red herrings, confront suspects manually with the exact right clue, and solve all <strong>4 accusation fields</strong> in just <strong>2 tries</strong> to earn up to <strong>500 DC</strong>!
     </p>
   </header>
 
@@ -55,14 +131,14 @@
       <div class="glass-card" style="margin-bottom: 1.5rem; border-color: rgba(236, 72, 153, 0.45);">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <button type="button" onclick="window.MurderMystery.renderCaseSelector()" style="padding: 0.4rem 1rem; font-size: 0.8rem; margin-bottom: 0.7rem;">← All Cases</button>
+            <button type="button" onclick="window.MurderMystery.renderCaseSelector()" style="padding: 0.4rem 1rem; font-size: 0.8rem; margin-bottom: 0.7rem; position: relative; z-index: 2;">← All 6 Cases</button>
             <h2 id="mm-active-title" style="font-size: 2rem; margin: 0 0 0.25rem;">Case Title</h2>
             <div id="mm-active-sub" style="font-size: 0.9rem; color: #fbbf24; font-weight: 700; margin-bottom: 0.5rem;"></div>
             <p id="mm-active-summary" style="color: #cbd5e1; max-width: 680px; margin: 0; font-size: 0.95rem;"></p>
           </div>
           <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
             <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; padding: 0.7rem 1.1rem; text-align: center;">
-              <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 800;">CLUES</div>
+              <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 800;">REAL CLUES</div>
               <div id="mm-stat-clues" style="font-size: 1.3rem; font-weight: 800; color: #38bdf8;">0/6</div>
             </div>
             <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(192,132,252,0.4); border-radius: 14px; padding: 0.7rem 1.1rem; text-align: center;">
@@ -71,22 +147,33 @@
             </div>
             <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(239,68,68,0.4); border-radius: 14px; padding: 0.7rem 1.1rem; text-align: center;">
               <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 800;">TRIES LEFT</div>
-              <div id="mm-stat-tries" style="font-size: 1.1rem;">❤️❤️❤️</div>
+              <div id="mm-stat-tries" style="font-size: 1.1rem;">❤️❤️</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Clues & Crime Scene Locations -->
-      <div class="glass-card" style="margin-bottom: 1.5rem; border-color: rgba(56, 189, 248, 0.4);">
-        <h3 style="color: #38bdf8; margin-bottom: 0.9rem;">1. Search Crime Scene Locations</h3>
-        <div id="mm-clues-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem;"></div>
+      <!-- INTERACTIVE CRIME SCENE ROOM -->
+      <div class="glass-card" style="margin-bottom: 1.5rem; border-color: rgba(56, 189, 248, 0.45);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.8rem;">
+          <h3 style="color: #38bdf8; margin: 0;">1. Interactive Crime Scene Room</h3>
+          <button type="button" onclick="window.MurderMystery.toggleRoomHints()" style="padding:0.4rem 0.9rem; font-size:0.78rem; position:relative; z-index:2;">💡 Highlight Hotspots</button>
+        </div>
+        <div id="mm-interactive-room" class="mm-room-canvas"></div>
+        <div id="mm-room-inspector" style="background:rgba(0,0,0,0.42); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:0.9rem 1.1rem; min-height:54px;"></div>
       </div>
 
-      <!-- Suspect Interrogation + Notebook -->
+      <!-- Collected Evidence Log -->
+      <div class="glass-card" style="margin-bottom: 1.5rem; border-color: rgba(52, 211, 153, 0.4);">
+        <h3 style="color: #34d399; margin-bottom: 0.8rem;">Collected Evidence Bag</h3>
+        <div id="mm-clues-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem;"></div>
+      </div>
+
+      <!-- Suspect Interrogation + Notebook & 4-Part Accusation -->
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
         <div class="glass-card" style="border-color: rgba(192, 132, 252, 0.45);">
-          <h3 style="color: #c084fc; margin-bottom: 0.9rem;">2. Interrogate Suspects</h3>
+          <h3 style="color: #c084fc; margin-bottom: 0.3rem;">2. Interrogate & Confront Suspects</h3>
+          <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:0.8rem;">Hard mode: choose the exact piece of evidence that breaks their alibi!</p>
           <div id="mm-suspects-list" style="display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem;"></div>
           <div id="mm-interrogation-panel"></div>
         </div>
@@ -94,26 +181,28 @@
         <div class="glass-card" style="border-color: rgba(251, 191, 36, 0.45); display: flex; flex-direction: column; gap: 1.2rem;">
           <div>
             <h3 style="color: #fbbf24; margin-bottom: 0.5rem;">3. Detective Notebook</h3>
-            <textarea id="mm-notebook" rows="4" oninput="window.MurderMystery.saveNotes()" placeholder="Write your theories, timelines, and suspicions here..."></textarea>
+            <textarea id="mm-notebook" rows="4" oninput="window.MurderMystery.saveNotes()" placeholder="Track contradictions, timestamps, and suspects here..."></textarea>
           </div>
 
-          <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
-            <h3 style="color: #f472b6; margin-bottom: 0.7rem;">4. Make Your Final Accusation</h3>
-            <label style="font-size: 0.76rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">CULPRIT</label>
+          <div style="border-top: 1px solid rgba(255,255,255,0.12); padding-top: 1rem;">
+            <h3 style="color: #f472b6; margin-bottom: 0.7rem;">4. Final 4-Part Accusation</h3>
+            <label style="font-size: 0.74rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 3px;">CULPRIT</label>
             <select id="mm-accuse-culprit"></select>
-            <label style="font-size: 0.76rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">WEAPON</label>
+            <label style="font-size: 0.74rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 3px;">WEAPON</label>
             <select id="mm-accuse-weapon"></select>
-            <label style="font-size: 0.76rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">MOTIVE</label>
+            <label style="font-size: 0.74rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 3px;">MOTIVE</label>
             <select id="mm-accuse-motive"></select>
-            <button type="button" onclick="window.MurderMystery.submitAccusation()" style="width: 100%; background: linear-gradient(135deg, #ec4899, #fbbf24); color: #0b0e17; font-size: 1rem; padding: 0.9rem;">
+            <label style="font-size: 0.74rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 3px;">DECISIVE PROOF (KEY CLUE)</label>
+            <select id="mm-accuse-clue"></select>
+            <button id="mm-submit-btn" type="button" style="width: 100%; background: linear-gradient(135deg, #ec4899, #fbbf24); color: #0b0e17; font-size: 1rem; padding: 0.95rem; font-weight: 900; cursor: pointer;">
               ⚖️ Submit Final Accusation
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Result Banner -->
-      <div id="mm-feedback" style="display: none; border-radius: 18px; padding: 1.4rem 1.8rem; text-align: center;"></div>
+      <!-- Result Banner (auto-scrolled into view on submit) -->
+      <div id="mm-feedback" style="display: none; border-radius: 18px; padding: 1.5rem 1.8rem; text-align: center;"></div>
     </div>
   </main>
 

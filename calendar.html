@@ -293,7 +293,10 @@
             <button type="button" class="mc-ctrl-btn" onclick="window.MotivationalCalendar.goToday()">Today</button>
             <button type="button" class="mc-ctrl-btn" onclick="window.MotivationalCalendar.nextMonth()">Next →</button>
           </div>
-          <button type="button" class="mc-ctrl-btn" onclick="window.print()">🖨️ Print Month</button>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="mc-ctrl-btn" onclick="window.MotivationalCalendar.exportToGoogleCalendarICS()">📅 Export to Google Calendar (.ics)</button>
+            <button type="button" class="mc-ctrl-btn" onclick="window.print()">🖨️ Print Month</button>
+          </div>
         </div>
 
         <div id="mc-days-grid" class="mc-days-grid"></div>
@@ -318,7 +321,10 @@
           <p id="mc-daily-quote" style="font-size: 1.18rem; font-weight: 700; color: #ffffff; line-height: 1.48; margin: 0.2rem 0 0.5rem;"></p>
           <p id="mc-daily-author" style="font-size: 0.88rem; color: #fde047; font-weight: 700; margin-bottom: 1rem;"></p>
 
-          <button type="button" class="mc-ctrl-btn" onclick="window.MotivationalCalendar.copyDailyQuote()" style="width: 100%; margin-bottom: 1rem;">📋 Copy Quote to Share</button>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <button type="button" class="mc-ctrl-btn" onclick="window.MotivationalCalendar.copyDailyQuote()" style="flex: 1;">📋 Copy Quote</button>
+            <button type="button" class="mc-ctrl-btn" onclick="window.MotivationalCalendar.addCurrentDayToGoogleCalendar()" style="flex: 1; background: linear-gradient(135deg, #34d399, #38bdf8); color: #0b0e17; border: none;">➕ Add to Google Calendar</button>
+          </div>
 
           <div id="mc-note-controls" style="border-top: 1px solid rgba(255,255,255,0.09); padding-top: 1rem;">
             <label for="mc-note-input" style="display: block; font-size: 0.75rem; font-weight: 800; color: #cbd5e1; letter-spacing: 0.06em; margin-bottom: 0.4rem;">YOUR INTENTION / GOAL FOR THIS DAY</label>
