@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Battle Draw Arena - DrAg0n</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .bd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0.75rem; }
+    .bd-card { background: rgba(11,14,23,0.8); border: 2px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 0.75rem; text-align: center; cursor: pointer; transition: all 0.2s; }
+    .bd-card:hover { border-color: #ec4899; transform: translateY(-3px); }
+    .bd-card.sel { border-color: #fbbf24; box-shadow: 0 0 20px rgba(251,191,36,0.45); background: rgba(251,191,36,0.12); }
+    .bd-card img { width: 72px; height: 72px; object-fit: contain; }
+    .bd-pad { width: 100%; max-width: 270px; aspect-ratio: 1; background: rgba(255,255,255,0.96); border-radius: 18px; border: 3px solid #ec4899; touch-action: none; cursor: crosshair; display: block; margin: 0 auto; }
+    #bd-viewport { width: 100%; min-height: 390px; border-radius: 22px; overflow: hidden; border: 2px solid #ec4899; background: #070914; }
+    .bar { height: 10px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; min-width: 110px; }
+    .bar > div { height: 100%; transition: width 0.15s; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="index.html" class="top-nav-logo"><span class="gradient-text" style="font-size:1.5rem;font-weight:800;">DRAG0N</span></a>
+    <div class="top-nav-links">
+      <a href="index.html" class="top-nav-link">Home</a>
+      <a href="games.html" class="top-nav-link active">Arcade</a>
+      <a href="battle-draw.html" class="top-nav-link active">3D Battle Draw</a>
+      <a href="sketch-arena.html" class="top-nav-link">Sketch Arena</a>
+      <a href="aether-siege.html" class="top-nav-link">Aether Siege</a>
+      <a href="murder-mystery.html" class="top-nav-link">Mystery</a>
+      <a href="calendar.html" class="top-nav-link">Calendar</a>
+      <a href="chat.html" class="top-nav-link">Chat</a>
+    </div>
+    <div class="top-nav-actions">
+      <a href="shop.html" style="background:linear-gradient(135deg,#eab308,#f59e0b);padding:7px 18px;border-radius:20px;font-weight:800;color:#0f172a;text-decoration:none;font-size:0.85rem;">Shop</a>
+      <div id="profile-widget" class="profile-pill">
+        <div style="display:flex;flex-direction:column;">
+          <span id="pw-name" style="font-weight:bold;color:var(--accent);font-size:0.85rem;">Profile</span>
+          <span id="pw-dc" data-dc-balance style="color:#eab308;font-size:0.75rem;font-weight:bold;">0 DC</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header style="padding:2rem 1rem 1rem;text-align:center;">
+    <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(236,72,153,0.18);border:1.5px solid #ec4899;padding:4px 14px;border-radius:9999px;font-size:0.76rem;font-weight:800;color:#f472b6;letter-spacing:0.1em;margin-bottom:0.7rem;">
+      3D BRAWL • DRAW-TO-SPAWN • ELEMENTAL SPECIALS
+    </div>
+    <h1 style="font-size:clamp(2.3rem,5vw,4rem);font-weight:900;margin-bottom:0.4rem;"><span class="gradient-text-pink">3D Battle Draw</span></h1>
+    <p style="color:#cbd5e1;max-width:720px;margin:0 auto;">Draw your own <strong>3D fighter + weapon</strong> (or pick preloaded heroes), spawn drawn allies with Ink Energy, unleash specials, and dominate <strong>5 totally different 3D battle arenas</strong>!</p>
+  </header>
+
+  <main class="container">
+    <div style="display:flex;justify-content:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.4rem;">
+      <button type="button" id="bd-tab-prep" class="tab-pill-active" onclick="bdShow('prep')">1. Fighter & Weapon</button>
+      <button type="button" id="bd-tab-maps" class="tab-pill-inactive" onclick="bdShow('maps')">2. Battle Maps</button>
+      <button type="button" id="bd-tab-fight" class="tab-pill-inactive" onclick="bdShow('fight')">3. 3D Fight!</button>
+    </div>
+
+    <!-- STEP 1: FIGHTER + WEAPON FORGE -->
+    <section id="bd-view-prep">
+      <div class="glass-card" style="margin-bottom:1.3rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.8rem;">
+          <h2 style="margin:0;font-size:1.35rem;">Pick Fighter (Preloaded or Your Sketch)</h2>
+          <strong style="color:#fbbf24;">Wallet: <span data-dc-balance>0 DC</span></strong>
+        </div>
+        <div id="bd-fighters-grid" class="bd-grid"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.3rem;margin-bottom:1.3rem;">
+        <div class="glass-card" style="border-color:rgba(56,189,248,0.45);text-align:center;">
+          <h3 style="margin:0 0 0.7rem;">Draw Custom Fighter</h3>
+          <canvas id="bd-fighter-pad" class="bd-pad" width="260" height="260"></canvas>
+          <div style="display:flex;gap:0.4rem;justify-content:center;flex-wrap:wrap;margin-top:0.7rem;">
+            <button type="button" onclick="SketchEngine.undo()" style="padding:5px 10px;font-size:0.76rem;">Undo</button>
+            <button type="button" onclick="SketchEngine.clear()" style="padding:5px 10px;font-size:0.76rem;">Clear</button>
+            <button type="button" onclick="bdUseDrawnFighter()" style="padding:5px 12px;font-size:0.78rem;background:linear-gradient(135deg,#34d399,#38bdf8);color:#0b0e17;">Use Drawn Fighter</button>
+          </div>
+        </div>
+
+        <div class="glass-card" style="border-color:rgba(236,72,153,0.45);text-align:center;">
+          <h3 style="margin:0 0 0.7rem;">Draw Custom Weapon</h3>
+          <canvas id="bd-weapon-pad" class="bd-pad" width="260" height="260"></canvas>
+          <div style="display:flex;gap:0.4rem;justify-content:center;flex-wrap:wrap;margin-top:0.7rem;">
+            <button type="button" onclick="BattleDraw.undoWeapon()" style="padding:5px 10px;font-size:0.76rem;">Undo</button>
+            <button type="button" onclick="BattleDraw.clearWeapon()" style="padding:5px 10px;font-size:0.76rem;">Clear</button>
+            <button type="button" onclick="bdUseDrawnWeapon()" style="padding:5px 12px;font-size:0.78rem;background:linear-gradient(135deg,#ec4899,#fbbf24);color:#0b0e17;">Use Drawn Weapon</button>
+          </div>
+          <div id="bd-weapons-grid" class="bd-grid" style="margin-top:0.9rem;"></div>
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <button type="button" onclick="bdShow('maps')" style="font-size:1.1rem;padding:0.9rem 2.4rem;">Next: Pick 3D Battle Map →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: 5 DISTINCT 3D BATTLE MAPS -->
+    <section id="bd-view-maps" style="display:none;">
+      <div id="bd-maps-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:1.2rem;"></div>
+    </section>
+
+    <!-- STEP 3: LIVE 3D ARENA -->
+    <section id="bd-view-fight" style="display:none;">
+      <div class="glass-card" style="padding:1.1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;margin-bottom:0.8rem;font-size:0.82rem;font-weight:800;">
+          <div>HP <div class="bar"><div id="bd-hp-bar" style="width:100%;background:#34d399;"></div></div></div>
+          <div>INK (Ally E) <div class="bar"><div id="bd-ink-bar" style="width:100%;background:#38bdf8;"></div></div></div>
+          <div>SPECIAL (Q) <div class="bar"><div id="bd-sp-bar" style="width:0%;background:#fbbf24;"></div></div></div>
+          <div style="color:#fbbf24;">Wave <span id="bd-wave">1/3</span> • Score <span id="bd-score">0</span> • Foes <span id="bd-foes">0</span></div>
+        </div>
+        <div id="bd-viewport"></div>
+        <div style="display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.85rem;">
+          <button type="button" onclick="BattleDraw.attack()" style="background:linear-gradient(135deg,#f43f5e,#f97316);color:#fff;">⚔️ Attack (J)</button>
+          <button type="button" onclick="BattleDraw.dash()">💨 Dash (K)</button>
+          <button type="button" onclick="BattleDraw.spawnAlly()" style="background:linear-gradient(135deg,#34d399,#38bdf8);color:#0b0e17;">🖌️ Spawn Ally (E · 35 Ink)</button>
+          <button type="button" onclick="BattleDraw.special()" style="background:linear-gradient(135deg,#fbbf24,#ec4899);color:#0b0e17;">💥 Special (Q · 100%)</button>
+          <button type="button" onclick="bdShow('maps')" style="font-size:0.8rem;">Switch Map</button>
+        </div>
+        <div style="text-align:center;font-size:0.78rem;color:#94a3b8;margin-top:0.5rem;">WASD / Arrows Move • Space Jump • J Attack • K Dash • E Draw-Spawn Ally • Q Elemental Special</div>
+        <div id="bd-result" style="display:none;margin-top:1rem;border-radius:16px;padding:1.2rem;text-align:center;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="assets/js/sprites.js"></script>
+  <script src="assets/js/main.js?v=3"></script>
+  <script src="assets/js/loans.js"></script>
+  <script src="assets/js/visitor-tracker.js"></script>
+  <script src="assets/js/economy.js"></script>
+  <script src="assets/js/sketch-engine.js"></script>
+  <script src="assets/js/battle-draw.js"></script>
+  <script>
+    let bdFighter = null, bdWeapon = null, bdMapId = 'colosseum';
+    function bdShow(v) {
+      ['prep','maps','fight'].forEach(k => {
+        document.getElementById('bd-view-' + k).style.display = k === v ? 'block' : 'none';
+        document.getElementById('bd-tab-' + k).className = k === v ? 'tab-pill-active' : 'tab-pill-inactive';
+      });
+      if (v !== 'fight') BattleDraw.stop();
+      if (v === 'fight') bdLaunch(bdMapId);
+      bdRender();
+    }
+    function bdRender() {
+      DragonEconomy.refreshUI();
+      const u = DragonEconomy.getUnlocks();
+      if (!bdFighter) bdFighter = SketchEngine.PRELOADED[0];
+      if (!bdWeapon) bdWeapon = BattleDraw.WEAPONS[0];
+      const list = [...SketchEngine.getRoster(), ...SketchEngine.PRELOADED];
+      document.getElementById('bd-fighters-grid').innerHTML = list.map(c => {
+        const owned = !c.cost || u.chars.includes(c.id), sel = bdFighter.id === c.id;
+        return `<div class="bd-card ${sel ? 'sel' : ''}" onclick="bdPickFighter('${c.id}')"><img src="${c.img}" alt="${c.name}"><div style="font-weight:800;font-size:.86rem;color:#fff;">${c.name}</div><div style="font-size:.7rem;color:${owned ? c.color : '#fbbf24'};font-weight:700;">${owned ? c.traits.trait : '🔒 ' + c.cost + ' DC'}</div></div>`;
+      }).join('');
+      document.getElementById('bd-weapons-grid').innerHTML = BattleDraw.WEAPONS.map(w => {
+        const owned = w.cost === 0 || u.inks.includes('wp_' + w.id), sel = bdWeapon.id === w.id;
+        return `<div class="bd-card ${sel ? 'sel' : ''}" onclick="bdPickWeapon('${w.id}')"><img src="${w.img}" alt="${w.name}" style="width:48px;height:48px;"><div style="font-weight:800;font-size:.78rem;color:#fff;">${w.name}</div><div style="font-size:.68rem;color:${owned ? w.color : '#fbbf24'};">${owned ? w.dmg + ' DMG' : '🔒 ' + w.cost + ' DC'}</div></div>`;
+      }).join('');
+      document.getElementById('bd-maps-grid').innerHTML = BattleDraw.MAPS.map(m => {
+        const owned = m.cost === 0 || u.maps.includes('bd_' + m.id);
+        return `<div class="glass-card" style="border-color:${m.color}88;display:flex;flex-direction:column;justify-content:space-between;">
+          <div><div style="font-size:2rem;">${m.icon}</div><div style="font-size:.7rem;font-weight:800;color:${m.color};">${m.mode.toUpperCase()}</div>
+          <h3 style="margin:.2rem 0;color:#fff;">${m.name}</h3><p style="font-size:.86rem;color:#cbd5e1;">${m.goal}</p></div>
+          <button type="button" onclick="bdPickMap('${m.id}')" style="width:100%;">${owned ? '⚔️ Enter Arena' : '🔒 Unlock (' + m.cost + ' DC)'}</button></div>`;
+      }).join('');
+    }
+    function bdPickFighter(id) {
+      const c = [...SketchEngine.getRoster(), ...SketchEngine.PRELOADED].find(x => x.id === id); if (!c) return;
+      if (c.cost > 0 && !DragonEconomy.unlockItem('chars', c.id, c.cost, c.name)) return;
+      bdFighter = c; bdRender();
+    }
+    function bdPickWeapon(id) {
+      const w = BattleDraw.WEAPONS.find(x => x.id === id); if (!w) return;
+      if (w.cost > 0 && !DragonEconomy.unlockItem('inks', 'wp_' + w.id, w.cost, w.name)) return;
+      bdWeapon = w; bdRender();
+    }
+    function bdUseDrawnFighter() { const c = SketchEngine.captureAndAnalyze('Drawn Fighter'); if (!c) return alert('Draw your fighter first!'); bdFighter = c; bdRender(); alert('✅ Equipped your drawn 3D fighter!'); }
+    function bdUseDrawnWeapon() { const w = BattleDraw.captureWeapon(); if (!w) return alert('Draw your weapon first!'); bdWeapon = w; bdRender(); alert(`✅ Equipped your custom weapon (${w.dmg} DMG)!`); }
+    function bdPickMap(id) {
+      const m = BattleDraw.MAPS.find(x => x.id === id); if (!m) return;
+      if (m.cost > 0 && !DragonEconomy.unlockItem('maps', 'bd_' + m.id, m.cost, m.name)) return;
+      bdMapId = id; bdShow('fight');
+    }
+    function bdLaunch(id) {
+      const res = document.getElementById('bd-result'); res.style.display = 'none';
+      BattleDraw.start(document.getElementById('bd-viewport'), id, bdFighter, bdWeapon, {
+        onHud: h => {
+          document.getElementById('bd-hp-bar').style.width = `${(h.hp / h.maxHp) * 100}%`;
+          document.getElementById('bd-ink-bar').style.width = `${h.ink}%`;
+          document.getElementById('bd-sp-bar').style.width = `${h.special}%`;
+          document.getElementById('bd-wave').textContent = `${h.wave}/${h.maxWaves}`;
+          document.getElementById('bd-score').textContent = h.score;
+          document.getElementById('bd-foes').textContent = h.enemiesLeft;
+        },
+        onEnd: r => {
+          DragonEconomy.refreshUI();
+          res.style.display = 'block';
+          res.style.background = r.won ? 'rgba(52,211,153,.18)' : 'rgba(239,68,68,.18)';
+          res.style.border = `2px solid ${r.won ? '#34d399' : '#ef4444'}`;
+          res.innerHTML = `<h3 style="margin:0 0 .3rem;color:${r.won ? '#34d399' : '#f87171'};">${r.won ? '🏆 VICTORY!' : '💥 KNOCKED OUT'}</h3>
+            <p style="margin:0 0 .6rem;color:#e2e8f0;">${r.reason} — Score <strong>${r.score}</strong> • Earned <strong>+${r.dc} DC</strong>!</p>
+            <button type="button" onclick="bdLaunch('${r.map.id}')">🔄 Fight Again</button>`;
+        }
+      });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      SketchEngine.initPad(document.getElementById('bd-fighter-pad'));
+      BattleDraw.initWeaponPad(document.getElementById('bd-weapon-pad'));
+      bdRender();
+    });
+  </script>
+</body>
+</html>
