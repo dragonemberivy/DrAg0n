@@ -37,6 +37,7 @@
     }
     keys[e.code] = true;
     if (!state) return;
+    if (e.code === 'Escape' && state.portOpen) closePort();
     if (e.code === 'Space' && !state.portOpen) firePlayerBroadside();
     if (e.code === 'KeyF' && !state.portOpen) fireSpecial();
     if (e.code === 'KeyC') toggleCamera();
@@ -446,6 +447,10 @@
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', onResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      state.ro = new ResizeObserver(onResize);
+      state.ro.observe(el);
+    }
 
     if (!state.tutDone) callbacks.onTutorial?.(TUTORIAL_STEPS[0]);
     loop();
@@ -453,7 +458,7 @@
 
   function onResize() {
     if (!state || !containerEl) return;
-    const w = Math.max(320, containerEl.clientWidth || 960), h = Math.max(420, containerEl.clientHeight || 540);
+    const w = Math.max(320, containerEl.clientWidth || 960), h = Math.max(300, containerEl.clientHeight || 540);
     state.camera.aspect = w / h;
     state.camera.updateProjectionMatrix();
     state.renderer.setSize(w, h);
@@ -462,6 +467,7 @@
   function stop() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = null;
+    if (state?.ro) state.ro.disconnect();
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('resize', onResize);
@@ -546,15 +552,16 @@
         SailFleet.updateShipVisuals(a, t, state.biome.waveAmp);
       });
 
-      // Enemies
+      // Enemies (hold fire while player is completing Tutorial or inside safe Lighthouse Port)
+      const safeHarbor = !state.tutDone || state.nearPort;
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const e = state.enemies[i];
         const dx = p.x - e.x, dz = p.z - e.z, dist = Math.hypot(dx, dz);
-        const want = Math.atan2(dx, dz) + (dist < 22 ? Math.PI * 0.45 : 0);
+        const want = Math.atan2(dx, dz) + (dist < (safeHarbor ? 55 : 22) ? Math.PI * 0.52 : 0);
         const diff = SailPhysics.normAngle(want - e.heading);
-        SailPhysics.stepShipPhysics(e, { left: diff > 0.15, right: diff < -0.15, up: dist > 16, down: dist < 12, autoSail: true }, state.wind, dt, state.islands);
+        SailPhysics.stepShipPhysics(e, { left: diff > 0.15, right: diff < -0.15, up: dist > (safeHarbor ? 48 : 16), down: dist < 14, autoSail: true }, state.wind, dt, state.islands);
         e.reload -= dt;
-        if (e.reload <= 0 && dist < 46) {
+        if (!safeHarbor && e.reload <= 0 && dist < 44) {
           e.reload = e.reloadTime;
           const ang = Math.atan2(p.x - e.x, p.z - e.z);
           spawnProjectile(e.x, 1.4, e.z, Math.sin(ang) * 32, 6.2, Math.cos(ang) * 32, e.damage, false);
@@ -625,7 +632,7 @@
             }
           }
         } else if (!dead && !pr.fromPlayer) {
-          if (Math.hypot(pr.x - p.x, pr.z - p.z) < p.radius + 1.2 && pr.y < 5) {
+          if (!safeHarbor && Math.hypot(pr.x - p.x, pr.z - p.z) < p.radius + 1.2 && pr.y < 5) {
             p.hp = Math.max(0, p.hp - pr.dmg); dead = true;
             state.shake = 0.25; spawnBurst(pr.x, pr.y, pr.z, 0xef4444, 6, 5); sfx('hit');
             if (p.hp <= 0) {
