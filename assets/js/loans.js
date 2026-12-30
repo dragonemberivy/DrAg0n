@@ -2,7 +2,7 @@
 (function() {
   const TERM_MS = 15 * 86400000, BAN_MS = 10 * 86400000;
   const $ = id => document.getElementById(id), ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || d); } catch { return JSON.parse(d); } };
-  const GAME_PAGES = ['games.html','aether-siege.html','chess.html','space-game.html','fc24-squad-builder.html','murder-mystery.html','sketch-arena.html','battle-draw.html'];
+  const GAME_PAGES = ['games.html','aether-siege.html','chess.html','space-game.html','fc24-squad-builder.html','murder-mystery.html','battle-draw.html'];
   const LOAN_PLANS = [
     ['hatchling','Hatchling Micro-Loan','STARTER','🥚','#38bdf8',150,0.10,165,'Quick pocket coins for starter toys, chat perks, or unlocking a Guardian card.'],
     ['drake','Drake Credit Line','STANDARD','🦎','#34d399',400,0.15,460,'Balanced credit package for playground furniture, arcade upgrades, or multiple cards.'],
