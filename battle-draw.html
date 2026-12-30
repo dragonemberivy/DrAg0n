@@ -71,8 +71,22 @@
         <div class="glass-card" style="border-color:rgba(56,189,248,0.45);text-align:center;">
           <h3 style="margin:0 0 0.7rem;">Draw Custom Fighter</h3>
           <canvas id="bd-fighter-pad" class="bd-pad" width="260" height="260"></canvas>
-          <div style="display:flex;gap:0.4rem;justify-content:center;flex-wrap:wrap;margin-top:0.7rem;">
+          <div style="display:flex;gap:0.35rem;justify-content:center;flex-wrap:wrap;margin-top:0.6rem;">
+            <button type="button" onclick="SketchEngine.setColor('#111827')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#111827;border:2px solid #fff;"></button>
+            <button type="button" onclick="SketchEngine.setColor('#0ea5e9')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#0ea5e9;border:2px solid #fff;"></button>
+            <button type="button" onclick="SketchEngine.setColor('#f43f5e')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#f43f5e;border:2px solid #fff;"></button>
+            <button type="button" onclick="SketchEngine.setColor('#22c55e')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#22c55e;border:2px solid #fff;"></button>
+            <button type="button" onclick="SketchEngine.setColor('#facc15')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#facc15;border:2px solid #fff;"></button>
+            <button type="button" onclick="SketchEngine.setColor('#a855f7')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#a855f7;border:2px solid #fff;"></button>
+          </div>
+          <div style="display:flex;gap:0.5rem;justify-content:center;align-items:center;font-size:0.76rem;color:#cbd5e1;margin-top:0.45rem;">
+            <label>Size <input type="range" min="4" max="24" value="10" oninput="SketchEngine.setSize(this.value)" style="width:70px;vertical-align:middle;"></label>
+            <label style="cursor:pointer;"><input type="checkbox" checked onchange="SketchEngine.setSymmetry(this.checked)"> Mirror</label>
+            <label style="cursor:pointer;"><input type="checkbox" checked onchange="SketchEngine.setEyes(this.checked)"> Eyes</label>
+          </div>
+          <div style="display:flex;gap:0.4rem;justify-content:center;flex-wrap:wrap;margin-top:0.65rem;">
             <button type="button" onclick="SketchEngine.undo()" style="padding:5px 10px;font-size:0.76rem;">Undo</button>
+            <button type="button" onclick="SketchEngine.setEraser(true)" style="padding:5px 10px;font-size:0.76rem;">Eraser</button>
             <button type="button" onclick="SketchEngine.clear()" style="padding:5px 10px;font-size:0.76rem;">Clear</button>
             <button type="button" onclick="bdUseDrawnFighter()" style="padding:5px 12px;font-size:0.78rem;background:linear-gradient(135deg,#34d399,#38bdf8);color:#0b0e17;">Use Drawn Fighter</button>
           </div>
@@ -81,6 +95,14 @@
         <div class="glass-card" style="border-color:rgba(236,72,153,0.45);text-align:center;">
           <h3 style="margin:0 0 0.7rem;">Draw Custom Weapon</h3>
           <canvas id="bd-weapon-pad" class="bd-pad" width="260" height="260"></canvas>
+          <div style="display:flex;gap:0.35rem;justify-content:center;flex-wrap:wrap;margin-top:0.6rem;">
+            <button type="button" onclick="BattleDraw.setWeaponColor('#38bdf8')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#38bdf8;border:2px solid #fff;"></button>
+            <button type="button" onclick="BattleDraw.setWeaponColor('#ec4899')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#ec4899;border:2px solid #fff;"></button>
+            <button type="button" onclick="BattleDraw.setWeaponColor('#f97316')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#f97316;border:2px solid #fff;"></button>
+            <button type="button" onclick="BattleDraw.setWeaponColor('#facc15')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#facc15;border:2px solid #fff;"></button>
+            <button type="button" onclick="BattleDraw.setWeaponColor('#a855f7')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#a855f7;border:2px solid #fff;"></button>
+            <button type="button" onclick="BattleDraw.setWeaponColor('#111827')" style="width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#111827;border:2px solid #fff;"></button>
+          </div>
           <div style="display:flex;gap:0.4rem;justify-content:center;flex-wrap:wrap;margin-top:0.7rem;">
             <button type="button" onclick="BattleDraw.undoWeapon()" style="padding:5px 10px;font-size:0.76rem;">Undo</button>
             <button type="button" onclick="BattleDraw.clearWeapon()" style="padding:5px 10px;font-size:0.76rem;">Clear</button>
