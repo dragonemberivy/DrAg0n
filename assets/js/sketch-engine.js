@@ -42,7 +42,7 @@
     flip: () => beep(380, 760, 0.08, 'square', 0.06)
   };
 
-  // 8 crisp quirky neal.fun-style preloaded heroes
+  // 8 crisp quirky original preloaded heroes
   const svgUri = body => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">${body}</svg>`);
   const PRELOADED = [
     { id: 'blobbo', name: 'Blobbo', cost: 0, element: 'splash', color: '#38bdf8', traits: { speed: 1.04, jump: 1.24, weight: 0.78, glide: 1.05, trait: 'Super Bounce' },

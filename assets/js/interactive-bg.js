@@ -18,7 +18,7 @@
     m('constellation', 'Constellation Net', 'Balanced', 'network', '#818cf8', '#070a1a', { n: 60, dist: 125, mdist: 175, spd: 0.7, c: '129,140,248', mc: '56,189,248' }),
     m('fireflies', 'Firefly Meadow', 'Balanced', 'orbs', '#fbbf24', 'linear-gradient(180deg,#081c15,#1b4332)', { n: 45, r: 3.4, c: '251,191,36', pull: 0.06 }),
     m('ripples', 'Liquid Ripples', 'Balanced', 'rings', '#2dd4bf', 'linear-gradient(180deg,#042f2e,#0f766e)', { c: '153,246,228', rate: 0.025, grow: 2.3, width: 2 }),
-    m('matrix', 'Matrix Stream', 'Lively', 'glyphs', '#34d399', '#020b05', { chars: '01', c: '#10b981', hc: '#fef08a', step: 18, spd: 16 }),
+    m('matrix', 'Digital Rain', 'Lively', 'glyphs', '#34d399', '#020b05', { chars: '01', c: '#10b981', hc: '#fef08a', step: 18, spd: 16 }),
     m('gravity', 'Gravity Well', 'Interactive', 'swirl', '#c084fc', '#0d041a', { n: 120, hue: true, pull: 0.44, spin: 0.14, trail: true }),
     m('prismatic', 'Prismatic Burst', 'Distracting', 'fireworks', '#f472b6', '#110618', { hue: true, burst: 24, trailN: 3, grav: 0.08 }),
     m('hyperspace', 'Hyperspace Vortex', 'Max Chaos', 'warp', '#fb7185', '#04020a', { n: 170, spd: 18, hue: true, thick: 3.6 }),
@@ -59,7 +59,7 @@
     m('bolt_sky', 'Thunderstorm', 'Interactive', 'lightning', '#93c5fd', 'linear-gradient(180deg,#0b101b,#1e293b)', { c: '#bae6fd', rate: 0.04 }),
     m('bolt_purple', 'Void Arcs', 'Interactive', 'lightning', '#c084fc', '#0d041a', { c: '#e879f9', rate: 0.055 }),
     m('bolt_gold', 'Zeus Strikes', 'Distracting', 'lightning', '#fde047', '#1a1403', { c: '#fef08a', rate: 0.08 }),
-    m('bolt_red', 'Sith Storm', 'Distracting', 'lightning', '#f87171', '#180406', { c: '#fca5a5', rate: 0.085 }),
+    m('bolt_red', 'Crimson Storm', 'Distracting', 'lightning', '#f87171', '#180406', { c: '#fca5a5', rate: 0.085 }),
     m('bolt_teal', 'Tesla Coil', 'Lively', 'lightning', '#2dd4bf', '#041c1a', { c: '#5eead4', rate: 0.045 }),
     m('bolt_rainbow', 'Hyper Arc Chaos', 'Max Chaos', 'lightning', '#fb7185', '#05020d', { hue: true, rate: 0.14 }),
 
@@ -128,8 +128,8 @@
     m('shp_confetti', 'Party Confetti', 'Distracting', 'shapes', '#f472b6', '#110719', { n: 70, shape: 'rect', hue: true }),
 
     // 89–94: Perspective Grids & Ocean Waves
-    m('grid_retro', 'Outrun Grid', 'Lively', 'grid', '#ec4899', 'linear-gradient(180deg,#1a062b,#090212)', { c: '236,72,153', spd: 2.0 }),
-    m('grid_cyan', 'Tron Highway', 'Interactive', 'grid', '#22d3ee', 'linear-gradient(180deg,#031521,#020910)', { c: '34,211,238', spd: 2.8 }),
+    m('grid_retro', 'Retro Sunset Grid', 'Lively', 'grid', '#ec4899', 'linear-gradient(180deg,#1a062b,#090212)', { c: '236,72,153', spd: 2.0 }),
+    m('grid_cyan', 'Cyber Highway', 'Interactive', 'grid', '#22d3ee', 'linear-gradient(180deg,#031521,#020910)', { c: '34,211,238', spd: 2.8 }),
     m('grid_gold', 'Matrix Gold Grid', 'Lively', 'grid', '#fbbf24', 'linear-gradient(180deg,#1b1203,#0a0701)', { c: '251,191,36', spd: 2.2 }),
     m('wave_sea', 'Deep Sea Swell', 'Modest', 'waves', '#0ea5e9', 'linear-gradient(180deg,#041c2c,#0c4a6e)', { c: '125,211,252', lines: 5, amp: 24, spd: 1.1 }),
     m('wave_synth', 'Plasma Ribbons', 'Distracting', 'waves', '#e879f9', '#0e0418', { c: '232,121,249', lines: 10, amp: 52, spd: 2.5 }),

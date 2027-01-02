@@ -1564,21 +1564,7 @@
       }
     };
     
-    // Global Jukebox Sync
-    if(typeof firebase !== 'undefined') {
-      firebase.database().ref('global_jukebox').on('value', snap => {
-        const s = snap.val();
-        if(s && s.videoId) {
-          const iframe = document.getElementById('jukebox-iframe');
-          if(iframe) {
-            const currentSrc = iframe.src;
-            if(!currentSrc.includes(s.videoId)) {
-              iframe.src = `https://www.youtube.com/embed/${s.videoId}?autoplay=1&loop=1`;
-            }
-          }
-        }
-      });
-    }
+    // Global Jukebox embed disabled to avoid third-party copyright issues
 
     // Load site-wide interactive background engine (10 modes: modest -> max chaos)
     if (!document.getElementById('drag0n-bg-script') && document.head) {

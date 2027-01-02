@@ -767,23 +767,15 @@ function createCardHTML(p) {
   if (locallyGenerated.includes(p.id)) {
     playerPhotoUrl = `assets/images/players/${p.id}.png`;
   } else {
-    const sofifaId = playerSofifaIds[p.id];
-    if (sofifaId) {
-      const padded = sofifaId.toString().padStart(6, '0');
-      const part1 = padded.substring(0, 3);
-      const part2 = padded.substring(3, 6);
-      playerPhotoUrl = `https://cdn.sofifa.net/players/${part1}/${part2}/24_120.png`;
+    // Use original local card templates only (no third-party hotlinked photos)
+    if (p.cardType === "icon") {
+      playerPhotoUrl = "assets/images/icon_player.png";
+    } else if (p.cardType === "toty") {
+      playerPhotoUrl = "assets/images/toty_player.png";
+    } else if (p.cardType === "future-star") {
+      playerPhotoUrl = "assets/images/future_star_player.png";
     } else {
-      // Fallback templates
-      if (p.cardType === "icon") {
-        playerPhotoUrl = "assets/images/icon_player.png";
-      } else if (p.cardType === "toty") {
-        playerPhotoUrl = "assets/images/toty_player.png";
-      } else if (p.cardType === "future-star") {
-        playerPhotoUrl = "assets/images/future_star_player.png";
-      } else {
-        playerPhotoUrl = "assets/images/bronze_player.png";
-      }
+      playerPhotoUrl = "assets/images/bronze_player.png";
     }
   }
 
@@ -1064,7 +1056,7 @@ window.openPack = function() {
       <div class="pack-wrapper-animated" id="pack-wrapper-anim">
         <div class="gold-pack-ribbon"></div>
         <div class="pack-face">
-          <div class="logo-fut">FC 24</div>
+          <div class="logo-fut">PRO XI</div>
           <div class="pack-name-txt">SINGLE PLAYER REVEAL</div>
           <div style="font-size:0.9rem; color:#a855f7; margin-top:20px; font-weight:800;">100 DB PAID</div>
         </div>
