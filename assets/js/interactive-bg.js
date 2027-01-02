@@ -1,7 +1,6 @@
 /* DRAG0N INTERACTIVE BACKGROUNDS — 100 Distinct Artworks (25 Unique Engines) */
 (function() {
   if (document.getElementById('drag0n-bg-canvas')) return;
-  if (window.location.pathname.endsWith('sail-forth.html')) return;
 
   const KEY = 'drag0n_bg_mode';
   const LEVEL_COLORS = {
