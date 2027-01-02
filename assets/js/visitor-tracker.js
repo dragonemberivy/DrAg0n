@@ -36,12 +36,20 @@
   }
 
   function findBan(map) {
-    const bmap = map || ls(B_KEY, '{}'), user = localStorage.getItem('drag0n_user') || '';
-    const keys = [getVid(), ...(user ? ['u_' + safeKey(user), safeKey(user)] : [])], now = Date.now();
-    for (const k of keys) {
-      const b = bmap[k]; if (!b?.banned) continue;
-      if (b.expiresAt && now >= b.expiresAt) { delete bmap[k]; localStorage.setItem(B_KEY, JSON.stringify(bmap)); try { getDb()?.ref('bans/' + k).remove(); } catch {} continue; }
-      return b;
+    const bmap = map || ls(B_KEY, '{}'), user = (localStorage.getItem('drag0n_user') || '').trim();
+    const userLower = user.toLowerCase(), userKey = user ? 'u_' + safeKey(user) : '', vid = getVid(), now = Date.now();
+    for (const [k, b] of Object.entries(bmap)) {
+      if (!b?.banned) continue;
+      if (b.expiresAt && now >= b.expiresAt) {
+        delete bmap[k]; localStorage.setItem(B_KEY, JSON.stringify(bmap));
+        try { getDb()?.ref('bans/' + k).remove(); } catch {}
+        continue;
+      }
+      const bKey = b.key || k;
+      const bUserLower = String(b.username || '').trim().toLowerCase();
+      if (bKey === vid || (user && (bKey === userKey || bKey === safeKey(user) || (bUserLower && bUserLower === userLower)))) {
+        return b;
+      }
     }
     return null;
   }
@@ -59,15 +67,22 @@
     document.body.appendChild(el); document.body.style.overflow = 'hidden';
   }
 
+  let liveBanAttached = false;
   function checkBan() {
     if (isOwner()) return false;
     const loc = findBan(); if (loc) { showBanOverlay(loc); return true; }
     try {
-      getDb()?.ref('bans').once('value').then(s => {
-        const m = Object.assign({}, ls(B_KEY, '{}'), s.val() || {});
-        localStorage.setItem(B_KEY, JSON.stringify(m));
-        const a = findBan(m); if (a) showBanOverlay(a);
-      }).catch(() => {});
+      const db = getDb();
+      if (db && !liveBanAttached) {
+        liveBanAttached = true;
+        db.ref('bans').on('value', s => {
+          const m = Object.assign({}, ls(B_KEY, '{}'), s.val() || {});
+          localStorage.setItem(B_KEY, JSON.stringify(m));
+          const a = findBan(m);
+          if (a) showBanOverlay(a);
+          else { $('dragon-owner-ban-overlay')?.remove(); if (document.body) document.body.style.overflow = ''; }
+        });
+      }
     } catch {}
     return false;
   }
@@ -224,6 +239,8 @@
 
   function init() {
     recordVisit(); checkBan();
+    window.addEventListener('drag0n:user-changed', () => { recordVisit(); checkBan(); });
+    window.addEventListener('storage', e => { if (e.key === B_KEY || e.key === 'drag0n_user') checkBan(); });
     document.addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.target?.type === 'password' || e.target?.id === 'dhb-name-input') return;
       buf = (buf + e.key).slice(-SECRET.length);

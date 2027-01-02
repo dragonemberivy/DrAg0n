@@ -1018,6 +1018,8 @@
             createBtn.disabled = false; createBtn.textContent = "Enter Website";
             updateProfileWidget();
             if (window.DragonEconomy && window.DragonEconomy.refreshUI) window.DragonEconomy.refreshUI();
+            window.dispatchEvent(new Event('drag0n:user-changed'));
+            if (window.DragonTracker && window.DragonTracker.checkAndEnforceBan) window.DragonTracker.checkAndEnforceBan();
             const siteModal = document.getElementById('site-password-modal');
             if(siteModal && siteModal.style.display !== 'none') {
               siteModal.style.display = 'none';
@@ -1054,6 +1056,8 @@
                 createBtn.disabled = false; createBtn.textContent = "Enter Website";
                 updateProfileWidget();
                 if (window.DragonEconomy && window.DragonEconomy.refreshUI) window.DragonEconomy.refreshUI();
+                window.dispatchEvent(new Event('drag0n:user-changed'));
+                if (window.DragonTracker && window.DragonTracker.checkAndEnforceBan) window.DragonTracker.checkAndEnforceBan();
                 const siteModal = document.getElementById('site-password-modal');
                 if(siteModal && siteModal.style.display !== 'none') {
                   siteModal.style.display = 'none';
