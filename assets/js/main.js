@@ -855,9 +855,31 @@
       }
     });
 
-    // REGISTRATION LOGIC
+    // REGISTRATION LOGIC (auto-inject modal on any page if missing)
     const profileWidget = document.getElementById('profile-widget');
-    const registerModal = document.getElementById('register-modal');
+    let registerModal = document.getElementById('register-modal');
+    if (!registerModal && document.body) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `
+        <div id="register-modal" style="display:none; position:fixed; inset:0; width:100%; height:100%; background:rgba(10,14,26,0.92); z-index:100001; align-items:center; justify-content:center; backdrop-filter:blur(10px); overflow-y:auto; padding:1rem;">
+          <div class="glass-card" style="text-align:center; min-width:300px; max-width:460px; width:100%; box-shadow:0 20px 50px rgba(168,85,247,0.35); border:1px solid rgba(168,85,247,0.55); padding:1.75rem;">
+            <h2 style="font-size:1.9rem; margin-bottom:0.4rem; color:#fff;">Claim Your Name</h2>
+            <p style="color:var(--text-muted); margin-bottom:1.25rem; font-size:0.9rem;">No passwords. No emails. Syncs across every game!</p>
+            <div id="preview-avatar" style="font-size:3.6rem; margin:0 auto 1rem; width:96px; height:96px; line-height:96px; border-radius:50%; background:rgba(0,0,0,0.35); border:2px solid var(--border); overflow:hidden;">✨</div>
+            <input type="text" id="username-input" placeholder="e.g. StarDragon99" maxlength="20" style="width:100%; text-align:center; font-weight:bold; font-size:1.15rem; margin-bottom:0.6rem;">
+            <p id="username-error" style="color:#ef4444; font-size:0.88rem; margin:0 0 12px; display:none; text-align:center;"></p>
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+              <input type="file" id="avatar-upload" accept="image/*" style="display:none;">
+              <button type="button" onclick="document.getElementById('avatar-upload').click()" style="flex:1; font-size:0.9rem; padding:0.55rem;">Upload Image</button>
+            </div>
+            <div class="avatar-grid" id="emoji-grid" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; max-height:145px; overflow-y:auto; padding:8px; background:rgba(0,0,0,0.25); border-radius:12px; border:1px solid var(--border); margin-bottom:14px;"></div>
+            <button type="button" id="create-account-btn" style="width:100%; font-size:1.1rem; padding:13px; background:linear-gradient(135deg, #c084fc, #ec4899); border:none; border-radius:12px; color:#fff; font-weight:800; cursor:pointer;">Enter Website</button>
+            <button type="button" id="close-register-btn" style="width:100%; margin-top:8px; background:transparent; border:none; color:var(--text-muted); font-size:0.9rem; cursor:pointer;">Close</button>
+          </div>
+        </div>`;
+      document.body.appendChild(wrap.firstElementChild);
+      registerModal = document.getElementById('register-modal');
+    }
     const pwName = document.getElementById('pw-name');
     const pwAvatar = document.getElementById('pw-avatar');
     
@@ -985,30 +1007,42 @@
         createBtn.addEventListener('click', async () => {
           const username = document.getElementById('username-input').value.trim();
           const errorEl = document.getElementById('username-error');
+          errorEl.style.display = 'none';
           if (!username) { errorEl.textContent = "Please enter a username!"; errorEl.style.display = 'block'; return; }
           if (!/^[a-zA-Z0-9_]+$/.test(username)) { errorEl.textContent = "Letters, numbers, and underscores only!"; errorEl.style.display = 'block'; return; }
 
+          const finishLocal = () => {
+            localStorage.setItem('drag0n_user', username);
+            localStorage.setItem('drag0n_avatar', selectedAvatar);
+            if (registerModal) registerModal.style.display = 'none';
+            createBtn.disabled = false; createBtn.textContent = "Enter Website";
+            updateProfileWidget();
+            if (window.DragonEconomy && window.DragonEconomy.refreshUI) window.DragonEconomy.refreshUI();
+            const siteModal = document.getElementById('site-password-modal');
+            if(siteModal && siteModal.style.display !== 'none') {
+              siteModal.style.display = 'none';
+              document.body.style.overflow = 'auto';
+            }
+          };
+
           createBtn.disabled = true; createBtn.textContent = "Checking...";
           try {
-            if (typeof firebase !== 'undefined') {
+            if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
               const userRef = firebase.database().ref('users/' + username.toLowerCase());
-              const snapshot = await userRef.once('value');
+              const snapshot = await Promise.race([
+                userRef.once('value'),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
+              ]);
               if (snapshot.exists()) {
-                // If username exists, log them in and restore their data
                 const userData = snapshot.val();
                 localStorage.setItem('drag0n_user', userData.username);
                 localStorage.setItem('drag0n_avatar', userData.avatar || '✨');
-                
-                // Merge DC: keep the higher amount (so they don't lose local refunds/earnings)
-                let localDC = parseInt(localStorage.getItem('drag0n_dc') || '0');
+                let localDC = parseInt(localStorage.getItem('drag0n_dc') || '0', 10);
                 let dbDC = userData.dc || 0;
                 let finalDC = Math.max(localDC, dbDC);
-                localStorage.setItem('drag0n_dc', finalDC);
-                
-                // Sync the final DC back to Firebase immediately
+                localStorage.setItem('drag0n_dc', String(finalDC));
                 userRef.child('dc').set(finalDC);
-
-                if(userData.xp !== undefined) localStorage.setItem('drag0n_xp', userData.xp);
+                if(userData.xp !== undefined) localStorage.setItem('drag0n_xp', String(userData.xp));
                 if(userData.purchases) localStorage.setItem('drag0n_purchases', JSON.stringify(userData.purchases));
                 if(userData.activeLoan) localStorage.setItem('drag0n_active_loan', JSON.stringify(userData.activeLoan));
                 if(userData.gameBanUntil) {
@@ -1016,32 +1050,28 @@
                   localStorage.setItem('drag0n_game_ban_until', String(Math.max(localBan, userData.gameBanUntil)));
                 }
                 if(window.DragonBank && window.DragonBank.renderBankUI) window.DragonBank.renderBankUI();
-                
-                registerModal.style.display = 'none';
+                if (registerModal) registerModal.style.display = 'none';
+                createBtn.disabled = false; createBtn.textContent = "Enter Website";
                 updateProfileWidget();
-                
+                if (window.DragonEconomy && window.DragonEconomy.refreshUI) window.DragonEconomy.refreshUI();
                 const siteModal = document.getElementById('site-password-modal');
                 if(siteModal && siteModal.style.display !== 'none') {
                   siteModal.style.display = 'none';
                   document.body.style.overflow = 'auto';
                 }
               } else {
-                await userRef.set({ username: username, avatar: selectedAvatar, created_at: Date.now() });
-                localStorage.setItem('drag0n_user', username);
-                localStorage.setItem('drag0n_avatar', selectedAvatar);
-                registerModal.style.display = 'none';
-                updateProfileWidget();
-                
-                const siteModal = document.getElementById('site-password-modal');
-                if(siteModal && siteModal.style.display !== 'none') {
-                  siteModal.style.display = 'none';
-                  document.body.style.overflow = 'auto';
-                }
+                await Promise.race([
+                  userRef.set({ username: username, avatar: selectedAvatar, created_at: Date.now() }),
+                  new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
+                ]);
+                finishLocal();
               }
+            } else {
+              finishLocal();
             }
           } catch(e) {
-            errorEl.textContent = "Error: " + (e.message || "Network error"); errorEl.style.display = 'block';
-            createBtn.disabled = false; createBtn.textContent = "Enter Website";
+            // Gracefully fall back to local profile so account creation always succeeds offline
+            finishLocal();
           }
         });
       }
