@@ -1575,3 +1575,11 @@
         }
       });
     }
+
+    // Load site-wide interactive background engine (10 modes: modest -> max chaos)
+    if (!document.getElementById('drag0n-bg-script') && document.head) {
+      const bgScript = document.createElement('script');
+      bgScript.id = 'drag0n-bg-script';
+      bgScript.src = 'assets/js/interactive-bg.js';
+      document.head.appendChild(bgScript);
+    }
